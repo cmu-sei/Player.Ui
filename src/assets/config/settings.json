@@ -29,8 +29,7 @@
     { "id": "chronicle", "name": "Chronicle", "url": "http://localhost:4320" },
     { "id": "player", "name": "Player", "url": "http://localhost:4301" }
   ],
-  "AppTopBarHexColor": "#3B62A5",
-  "AppTopBarHexTextColor": "#FFFFFF",
+  "DocsUrl": "https://cmu-sei.github.io/crucible/",
   "AppLightModePrimaryHexColor": "#3B62A5",
   "AppLightModePrimaryHexTextColor": "#FFFFFF",
   "AppDarkModePrimaryHexColor": "#6A8DCA",

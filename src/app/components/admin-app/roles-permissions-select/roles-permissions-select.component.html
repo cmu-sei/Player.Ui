@@ -17,8 +17,11 @@ to use this component, add one of the following lines to the html of your edit p
   [class.roles-permissions-select--team]="showPermissions"
 >
   <mat-form-field subscriptSizing="dynamic">
-    <mat-label>Role</mat-label>
+    @if (showLabel()) {
+      <mat-label>Role</mat-label>
+    }
     <mat-select
+      [aria-label]="showLabel() ? '' : 'Role'"
       [value]="subject.roleId ?? ''"
       [disabled]="!canEdit()"
       name="userRole"

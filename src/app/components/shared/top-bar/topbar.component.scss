@@ -8,9 +8,50 @@
   flex: none;
 }
 
+// The top-bar colours from the app's settings (design-specs/angular/colors.md). They stay the same in both
+// themes. Unset, they are the app's brand pair.
+// Named once on the bar and read from there.
+$_fill: var(--bar-fill);
+$_text: var(--bar-text);
+
+// With no AppTopBarHexColor set the bar is a plain surface: only the mark carries the colour.
 .bar {
+  --bar-fill: var(--crucible-topbar-background, var(--mat-sys-primary));
+  --bar-text: var(--crucible-topbar-text, var(--mat-sys-on-primary));
+  // The colour of what is quieter than the product's name: separators, the crumbs, "Team:".
+  --bar-dim: var(--mat-sys-on-surface-variant);
+
   gap: 10px;
   border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.sep,
+.crumb,
+.team-label {
+  color: var(--bar-dim);
+}
+
+// With AppTopBarHexColor set the bar is filled with it. Everything on it is drawn in the one text colour: the
+// settings give no second, quieter one, and none is derived.
+.filled {
+  @include mat.toolbar-overrides(
+    (
+      container-background-color: $_fill,
+      container-text-color: $_text,
+    )
+  );
+  // A toolbar draws its text buttons in its own text colour; its icon buttons, the app switcher's included, are
+  // given the same one here, since theirs would be the page's.
+  @include mat.icon-button-overrides(
+    (
+      icon-color: $_text,
+      state-layer-color: $_text,
+    )
+  );
+
+  // The focus ring (see _layout.scss): the primary may be the bar's own colour.
+  --player-focus-ring: #{$_text};
+  --bar-dim: #{$_text};
 }
 
 .brand {
@@ -19,13 +60,12 @@
   gap: 8px;
   flex: none;
   font-weight: 600;
-  color: var(--mat-sys-on-surface);
+  color: inherit;
   text-decoration: none;
 }
 
-// The app's mark: a rounded square in the top-bar colour (AppTopBarHexColor)
-// holding Player's icon. Larger than a plain mark, to give the icon room; the
-// bar keeps its height.
+// The app's mark: a rounded square in the top-bar colour holding Player's icon. On a filled bar the square is
+// the bar's own colour, so the icon sits straight on the bar.
 .mark {
   display: grid;
   place-items: center;
@@ -33,7 +73,7 @@
   width: 26px;
   height: 26px;
   border-radius: 7px;
-  background: var(--crucible-topbar-background, var(--mat-sys-primary));
+  background: $_fill;
 
   svg {
     width: 21px;
@@ -41,29 +81,26 @@
   }
 
   .drop {
-    fill: var(--crucible-topbar-text, var(--mat-sys-on-primary));
+    fill: $_text;
   }
 
   .play {
-    fill: var(--crucible-topbar-background, var(--mat-sys-primary));
+    fill: $_fill;
   }
 }
 
-.sep {
-  flex: none;
-  color: var(--player-faint);
-}
-
-.crumb {
-  color: var(--mat-sys-on-surface-variant);
-}
-
-.section {
+// These keep their width; a long title or team name gives up room first.
+.sep,
+.section,
+.team-label,
+.user-menu {
   flex: none;
 }
 
-// A long title gives up room first; its tooltip carries it in full.
-.view-text {
+// A long title or team name is cut short; its tooltip carries it in full.
+.view-text,
+.team-name,
+.user-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -77,54 +114,38 @@
   min-width: 0;
 }
 
-.team-label {
-  flex: none;
-  color: var(--mat-sys-on-surface-variant);
-}
-
 .copy-text {
   cursor: pointer;
 }
 
-// A long team name gives up room the same way; its tooltip carries it in full.
-.team-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.team-name,
+.user-name {
   font-weight: 500;
 }
 
 .spacer {
-  flex: 1 1 auto;
+  flex: 1;
 }
 
-// Keep the account menu whole; the title and team name give up room first.
-.user-menu {
-  flex: none;
-}
-
-// The person's pill: an initial, their name and a chevron.
+// The person's pill: an initial, their name and a chevron, on a surface of its own so it reads on any bar.
 .pill {
+  // A toolbar draws its buttons in its own text colour, so the pill's is set through the toolbar's token.
+  @include mat.toolbar-overrides(
+    (
+      container-text-color: var(--mat-sys-on-surface-variant),
+    )
+  );
   @include mat.button-overrides(
     (
-      outlined-label-text-tracking: normal,
-      outlined-container-shape: 999px,
+      outlined-container-shape: var(--mat-sys-corner-full),
       outlined-horizontal-padding: 4px,
-      outlined-icon-spacing: 4px,
       outlined-icon-offset: 0,
       outlined-outline-color: var(--mat-sys-outline-variant),
-      outlined-label-text-color: var(--mat-sys-on-surface-variant),
       outlined-label-text-size: var(--mat-sys-body-small-size),
-      outlined-label-text-weight: 500,
     )
   );
 
   background-color: var(--mat-sys-surface);
-
-  .avatar {
-    margin-right: 6px;
-  }
 }
 
 .avatar {
@@ -133,19 +154,22 @@
   place-items: center;
   width: 20px;
   height: 20px;
+  margin-right: 6px;
   border-radius: 50%;
   background: var(--mat-sys-primary);
   color: var(--mat-sys-on-primary);
   font: 600 11px / 1 var(--mat-sys-body-medium-font);
-  text-transform: uppercase;
 }
 
+// A box of its own, centred on the same line as the avatar; as plain inline text it sat on the baseline, above
+// the avatar's middle, and its max-width did nothing.
 .user-name {
+  display: inline-block;
+  vertical-align: middle;
+  // Optical: the box is centred, but the letters read 1px high beside the avatar. 2px over a middle-aligned
+  // box moves them down by 1px.
+  margin-top: 2px;
   max-width: 16ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 500;
 }
 
 // Narrow viewports: drop the user's name, leaving the avatar and the chevron.

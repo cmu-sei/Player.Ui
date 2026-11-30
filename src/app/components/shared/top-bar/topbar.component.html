@@ -4,19 +4,24 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
 -->
 <!--
   The thin bar across the top of every page. Left to right: the other Crucible
-  apps, the product (one link home), where you are, the team; then the page's
-  tools and the person's menu.
+  apps, the product (one link home), where you are, the team and its users;
+  then, at the far end, the person's menu.
 -->
 <header>
-  <mat-toolbar class="bar toolbar">
-    <app-switcher self="player" label="Apps" [apps]="apps" />
+  <mat-toolbar class="bar toolbar" [class.filled]="filled">
+    <app-switcher
+      self="player"
+      label="Apps"
+      [apps]="apps"
+      [ignoreLocal]="production"
+    />
     <a
       class="brand home-logo"
       aria-label="Player home"
       title="Home"
       [routerLink]="['/']"
     >
-      <!-- Player's icon, in the mark: the drop in the top bar's text colour, the play arrow cut out of it. -->
+      <!-- Player's icon: the drop in the bar's text colour, the play arrow cut out of it in the bar's own. -->
       <span class="mark" aria-hidden="true">
         <svg viewBox="0 0 260 260">
           <path
@@ -59,7 +64,6 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
           <button
             type="button"
             matIconButton
-            class="player-toolbar-tool"
             [matMenuTriggerFor]="teamMenu"
             matTooltip="Select a Team"
             aria-label="Select a Team"
@@ -76,12 +80,10 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
         }
       </div>
     }
-    <span class="spacer"></span>
     @if (teams) {
       <button
         type="button"
         matIconButton
-        class="player-toolbar-tool"
         aria-label="Users"
         matTooltip="Users"
         (click)="openUserPresence()"
@@ -89,6 +91,7 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
         <mat-icon aria-hidden="true" fontIcon="mdi-account-multiple-outline" />
       </button>
     }
+    <span class="spacer"></span>
     @if (currentUser$ | async; as currentUser) {
       <div class="user-menu">
         <!--
@@ -98,7 +101,7 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
         <button
           type="button"
           matButton="outlined"
-          class="pill player-toolbar-tool"
+          class="pill"
           [matMenuTriggerFor]="menu"
           [matTooltip]="currentUser.profile.name"
           aria-label="Menu"

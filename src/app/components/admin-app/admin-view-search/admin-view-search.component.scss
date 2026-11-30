@@ -5,8 +5,9 @@
   display: none;
 }
 
+// Only as wide as its checkbox.
 .mat-column-select {
-  flex: 1 1 10%;
+  flex: 0 0 48px;
 }
 
 .mat-column-status {

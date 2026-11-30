@@ -1,37 +1,62 @@
 // Copyright 2026 Carnegie Mellon University. All Rights Reserved.
 // Released under a MIT (SEI)-style license. See LICENSE.md in the project root for license information.
 
-// Glazed sprinkles: the Glaze look (feature/glaze) over the Material 3 theme, as values only.
+// Glazed sprinkles: the Glaze look over a Material 3 theme, as values only. Nothing here is Player's: it is
+// written to move to crucible-common as the theme every app shares.
 //
-// Everything here goes through Material's own override mixins: mat.theme-overrides for the system variables
+//   @use './glazed-sprinkles' as crucible;
+//
+//   html {
+//     @include crucible.glaze(); // after mat.theme, so it wins
+//   }
+//   @include crucible.glaze-row-hover(); // opt-in
+//   @include crucible.glaze-small-icons(); // opt-in
+//
+// glaze() goes through Material's own override mixins only: mat.theme-overrides for the system variables
 // (colour, shape, type) and mat.<component>-overrides for the few sizes the system variables can't say. The
-// component mixins fail the build on an unknown key. The two rules at the end are the only CSS, where Material
-// has no token. Nothing here needs anything from a template: drop the file and its @use in styles.scss and
-// Player is stock Material 3 again.
+// component mixins fail the build on an unknown key. It needs nothing from a template: drop the include and the
+// app is stock Material 3 again. The two opt-in mixins are the only CSS, where Material has no token.
+//
+// Colours are fixed values that meet WCAG 2.1 AA in light and dark (design-specs/angular/colors.md): text 4.5:1
+// and control borders 3:1 against the canvas, the surface and the raised surface. Nothing is derived from the
+// app's primary. primary and on-primary are left alone (CrucibleThemeService writes them from the app's
+// settings); the soft fills that Material would tint with the primary are neutral, so they sit under any
+// colour an operator sets.
 
 @use '@angular/material' as mat;
 
-// Glaze's ground. Dark is GraySpace's palette.
+// ---- Colour: Glaze's ground. Dark is GraySpace's palette. ----
+$_canvas: light-dark(#f6f7f9, #0f1318);
 $_surface: light-dark(#ffffff, #151b22);
 $_raised: light-dark(#fafbfc, #1b222b);
 $_ink: light-dark(#1c2230, #d8dee6);
-$_muted: light-dark(#6b7385, #8a96a6);
+// Secondary text. 4.5:1 or better on the canvas, the surfaces and the soft fill.
+$_muted: light-dark(#626a7c, #8a96a6);
+// Hairlines: dividers and the edges of boxes, which carry no meaning alone.
 $_line: light-dark(#e3e6eb, #2a333f);
-$_line-strong: light-dark(#cfd4dc, #36414f);
-// The accent's soft fill and its ink, derived from whatever primary the operator set. primary and on-primary
-// themselves are left alone: CrucibleThemeService writes them from the app's settings.
-$_accent-soft: color-mix(in srgb, var(--mat-sys-primary) 9%, $_surface);
-$_accent-ink: color-mix(
-  in srgb,
-  var(--mat-sys-primary) 68%,
-  light-dark(#000000, #ffffff)
-);
+// Control borders (fields, outlined buttons, chips). 3:1 or better on the canvas and the surfaces.
+$_line-strong: light-dark(#808897, #6f7c8c);
+// The soft fill of what is hovered or selected, and the ink on it. Neutral, not a tint of the primary. The
+// shipped primaries keep 4.5:1 on it.
+$_soft: light-dark(#eef0f4, #1e2630);
+$_on-soft: $_ink;
 
-html {
+// ---- Sizes with no system variable ----
+// Running text: 13px at the browser's default size, where Material 3 is 14px or 16px.
+$_text-size: 0.8125rem;
+$_icon-size: 18px;
+$_bar-height: 48px;
+// A field is as tall as a button at this density, so the two line up in a row of tools.
+$_field-height: 32px;
+$_field-padding: 6px;
+$_row-height: 40px;
+
+// The Glaze look. Include it on the selector that carries mat.theme, after it.
+@mixin glaze() {
   @include mat.theme-overrides(
     (
       // ---- Colour ----
-      background: light-dark(#f6f7f9, #0f1318),
+      background: $_canvas,
       on-background: $_ink,
       surface: $_surface,
       on-surface: $_ink,
@@ -47,39 +72,33 @@ html {
       outline: $_line-strong,
       outline-variant: $_line,
       error: light-dark(#c22f3a, #f85149),
-      primary-container: $_accent-soft,
-      on-primary-container: $_accent-ink,
-      secondary-container: $_accent-soft,
-      on-secondary-container: $_accent-ink,
-      // ---- Shape: 8px, where Material 3 is fully round or 4px ----
-      corner-full: 8px,
+      primary-container: $_soft,
+      on-primary-container: $_on-soft,
+      secondary-container: $_soft,
+      on-secondary-container: $_on-soft,
+      // ---- Shape: a tighter scale. corner-full stays round (icon buttons, switches, badges). ----
       corner-extra-large: 10px,
       corner-large: 8px,
       corner-medium: 8px,
       corner-small: 6px,
       corner-extra-small: 4px,
-      // ---- Type: 13px text, where Material 3 is 14px or 16px ----
-      body-medium: 400 13px / 1.45 #{'Open Sans',
-      sans-serif},
-      body-medium-size: 13px,
-      body-large-size: 13px,
-      body-large-line-height: 20px,
-      label-large-size: 13px,
-      title-small-size: 13px,
+      // ---- Type: one text size ----
+      body-medium: 400 #{$_text-size} / 1.45 var(--mat-sys-body-medium-font),
+      body-medium-size: $_text-size,
+      body-large-size: $_text-size,
+      body-large-line-height: 1.25rem,
+      label-large-size: $_text-size,
+      title-small-size: $_text-size,
     )
   );
 
-  // Player's own colours (see _player-theme.scss).
-  --player-body: light-dark(#3b4356, #b8c2cf);
-  --player-faint: light-dark(#9aa1b0, #5f6b7a);
-
   // ---- Components: only what the system variables above can't say ----
 
-  // The top bar: 48px, its words at text size.
+  // The top bar: thin, its words at text size.
   @include mat.toolbar-overrides(
     (
-      standard-height: 48px,
-      title-text-size: 13px,
+      standard-height: $_bar-height,
+      title-text-size: var(--mat-sys-body-medium-size),
       title-text-line-height: normal,
     )
   );
@@ -91,21 +110,27 @@ html {
     )
   );
 
-  // Tables: a small muted header over 40px rows.
+  // Tables: a small muted header over compact rows.
   @include mat.table-overrides(
     (
-      header-headline-size: 12px,
-      header-headline-color: $_muted,
+      header-headline-size: var(--mat-sys-body-small-size),
+      header-headline-color: var(--mat-sys-on-surface-variant),
       header-container-height: 36px,
-      row-item-container-height: 40px,
-      row-item-outline-color: $_line,
+      row-item-container-height: $_row-height,
+      row-item-outline-color: var(--mat-sys-outline-variant),
     )
   );
 
-  // An outlined button's words are ink, not the accent, and both kinds sit closer to their edges.
+  // Buttons are softly squared, not pills. An outlined button's words are ink, not the accent, and the filled
+  // and outlined kinds sit closer to their edges.
   @include mat.button-overrides(
     (
-      outlined-label-text-color: $_ink,
+      filled-container-shape: var(--mat-sys-corner-medium),
+      outlined-container-shape: var(--mat-sys-corner-medium),
+      protected-container-shape: var(--mat-sys-corner-medium),
+      text-container-shape: var(--mat-sys-corner-medium),
+      tonal-container-shape: var(--mat-sys-corner-medium),
+      outlined-label-text-color: var(--mat-sys-on-surface),
       outlined-horizontal-padding: 12px,
       outlined-icon-offset: -2px,
       outlined-icon-spacing: 6px,
@@ -115,85 +140,106 @@ html {
     )
   );
 
-  // Icons in an icon button: 18px, muted.
+  // Icons in an icon button: small and muted.
   @include mat.icon-button-overrides(
     (
-      icon-size: 18px,
-      icon-color: $_muted,
+      icon-size: $_icon-size,
+      icon-color: var(--mat-sys-on-surface-variant),
     )
   );
 
-  // Fields: 36px, 8px corners.
-  @include mat.form-field-overrides(
+  // A checkbox keeps 3px around its box, not 7px. 24px is the smallest target WCAG 2.2 allows (2.5.8).
+  @include mat.checkbox-overrides(
     (
-      container-height: 36px,
-      container-vertical-padding: 8px,
-      outlined-container-shape: 8px,
+      state-layer-size: 24px,
     )
   );
+
+  @include mat.form-field-overrides(
+    (
+      container-height: $_field-height,
+      container-vertical-padding: $_field-padding,
+      outlined-container-shape: var(--mat-sys-corner-medium),
+    )
+  );
+
+  // A select's arrow is 24px tall where a line of text is 20px, and has no token. Less padding keeps a select
+  // field the same height as a text field.
+  mat-form-field:has(mat-select) {
+    @include mat.form-field-overrides(
+      (
+        container-vertical-padding: $_field-padding - 2px,
+      )
+    );
+  }
 
   @include mat.paginator-overrides(
     (
-      container-text-size: 12px,
-      select-trigger-text-size: 12px,
+      container-text-size: var(--mat-sys-body-small-size),
+      select-trigger-text-size: var(--mat-sys-body-small-size),
       form-field-container-height: 28px,
       form-field-container-vertical-padding: 4px,
     )
   );
 
-  // Menus: an 8px bordered surface under a long soft shadow.
+  // The paginator's page-size select has no box.
+  mat-paginator {
+    @include mat.form-field-overrides(
+      (
+        outlined-outline-color: transparent,
+        outlined-hover-outline-color: transparent,
+        outlined-focus-outline-color: transparent,
+      )
+    );
+  }
+
+  // Menus: a bordered surface under a long soft shadow.
   @include mat.menu-overrides(
     (
-      container-shape: 8px,
-      item-icon-size: 18px,
+      container-shape: var(--mat-sys-corner-medium),
+      item-icon-size: $_icon-size,
       item-spacing: 10px,
       container-elevation-shadow: (
-        0 0 0 1px $_line,
+        0 0 0 1px var(--mat-sys-outline-variant),
         0 12px 32px -12px light-dark(rgb(18 22 34 / 0.45), rgb(0 0 0 / 0.45)),
       ),
     )
   );
 
-  // Dialogs: a 16px semibold title.
+  // Dialogs: a semibold title.
   @include mat.dialog-overrides(
     (
-      subhead-size: 16px,
+      subhead-size: var(--mat-sys-title-medium-size),
+      subhead-line-height: var(--mat-sys-title-medium-line-height),
       subhead-weight: 600,
-      subhead-line-height: 24px,
     )
   );
 
   // Expansion panels are flat, bordered boxes.
   @include mat.expansion-overrides(
     (
-      container-shape: 8px,
-      container-elevation-shadow: 0 0 0 1px $_line,
+      container-shape: var(--mat-sys-corner-medium),
+      container-elevation-shadow: 0 0 0 1px var(--mat-sys-outline-variant),
     )
   );
 }
 
-// The paginator's page-size select has no box.
-mat-paginator {
-  @include mat.form-field-overrides(
-    (
-      outlined-outline-color: transparent,
-      outlined-hover-outline-color: transparent,
-      outlined-focus-outline-color: transparent,
-    )
-  );
+// ---- Opt-in: global rules where Material has no token. Include at the root of the stylesheet. ----
+
+// FRAGILE: no Material token. A row shows it is under the pointer, in both kinds of table.
+@mixin glaze-row-hover() {
+  mat-row:hover,
+  tr[mat-row]:hover {
+    background: var(--mat-sys-secondary-container);
+  }
 }
 
-// ---- Exceptions: no Material token exists (see README: FRAGILE) ----
-
-// FRAGILE: no Material token (angular/components#21170). Icons are small: 18px wherever Material doesn't size
-// them itself. Replaces the 24px in _player-theme.scss.
-html .mat-icon {
-  width: 18px;
-  height: 18px;
-  font-size: 18px;
-}
-
-// FRAGILE: no Material token. A row you can act on shows it.
-mat-row:hover {
-  background: var(--mat-sys-primary-container);
+// FRAGILE: no Material token (angular/components#21170). Icons are small wherever Material doesn't size them
+// itself. Under html, so Material's own icon sizes in buttons, lists and menus still win.
+@mixin glaze-small-icons() {
+  html .mat-icon {
+    width: $_icon-size;
+    height: $_icon-size;
+    font-size: $_icon-size;
+  }
 }

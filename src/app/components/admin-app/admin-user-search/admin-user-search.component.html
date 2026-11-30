@@ -79,6 +79,7 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
         <app-roles-permissions-select
           [user]="element"
           [canEdit]="canEdit$ | async"
+          [showLabel]="false"
         />
         @if (canEdit$ | async) {
           <button

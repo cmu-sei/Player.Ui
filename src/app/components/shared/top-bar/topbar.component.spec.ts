@@ -13,6 +13,7 @@ import { TopbarView } from './topbar.models';
 import {
   ComnAuthService,
   ComnAuthQuery,
+  ComnSettingsService,
   CrucibleDialogService,
   CRUCIBLE_DIALOG_IMPORTS,
 } from '@cmusei/crucible-common';
@@ -68,6 +69,7 @@ async function renderTopbar(
     confirmResult?: boolean;
     logout?: Pick<ComnAuthService, 'logout'>['logout'];
     theme?: string;
+    settings?: Record<string, unknown>;
     on?: Partial<Record<'setTeam' | 'editView' | 'sidenavToggle', Mock>>;
   } = {},
 ) {
@@ -154,6 +156,14 @@ async function renderTopbar(
         provide: MatSnackBar,
         useValue: { open: snackbarOpen } satisfies Pick<MatSnackBar, 'open'>,
       },
+      ...(overrides.settings
+        ? [
+            {
+              provide: ComnSettingsService,
+              useValue: { settings: overrides.settings },
+            },
+          ]
+        : []),
     ],
     on: overrides.on,
     componentProperties: {
@@ -187,6 +197,30 @@ async function openUserMenu() {
 }
 
 describe('TopbarComponent', () => {
+  /**
+   * Verifies: the bar is filled with the top-bar colour only when AppTopBarHexColor is set; without it the bar
+   *   is left a plain surface.
+   * Interacts with: the toolbar's class; ComnSettingsService.
+   * Data: AppTopBarHexColor '#112233'; then settings without it.
+   */
+  it('fills the bar only when AppTopBarHexColor is set', async () => {
+    const { fixture } = await renderTopbar({
+      settings: { AppTopBarText: 'Player', AppTopBarHexColor: '#112233' },
+    });
+    expect(
+      fixture.debugElement.query(By.css('mat-toolbar')).nativeElement,
+    ).toHaveClass('filled');
+  });
+
+  it('leaves the bar plain when AppTopBarHexColor is not set', async () => {
+    const { fixture } = await renderTopbar({
+      settings: { AppTopBarText: 'Player' },
+    });
+    expect(
+      fixture.debugElement.query(By.css('mat-toolbar')).nativeElement,
+    ).not.toHaveClass('filled');
+  });
+
   /**
    * Verifies: the title input is rendered in the toolbar.
    * Interacts with: rendered template; screen.getByText.

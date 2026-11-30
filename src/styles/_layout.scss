@@ -33,8 +33,9 @@ a {
   color: var(--mat-sys-primary);
 }
 
+// A filled area (the top bar) sets --player-focus-ring to its own text colour.
 :focus-visible {
-  outline: 2px solid var(--mat-sys-primary);
+  outline: 2px solid var(--player-focus-ring, var(--mat-sys-primary));
   outline-offset: 2px;
 }
 
@@ -121,24 +122,32 @@ a {
   color: var(--mat-sys-on-surface-variant);
 }
 
-// A list page whose table and paginator sit directly in it: together they are the bordered box.
+// A list page whose paginator and table sit directly in it: together they are the bordered box, the paginator
+// over the table.
 .player-list {
+  > mat-paginator {
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: var(--mat-sys-corner-medium) var(--mat-sys-corner-medium) 0 0;
+  }
+
   > mat-table {
     box-sizing: border-box;
     border: 1px solid var(--mat-sys-outline-variant);
-    border-radius: var(--mat-sys-corner-medium) var(--mat-sys-corner-medium) 0 0;
+    border-top: 0;
+    border-radius: 0 0 var(--mat-sys-corner-medium) var(--mat-sys-corner-medium);
     overflow: hidden;
   }
 
-  > mat-paginator {
-    border: 1px solid var(--mat-sys-outline-variant);
-    border-top: 0;
-    border-radius: 0 0 var(--mat-sys-corner-medium) var(--mat-sys-corner-medium);
+  // With nothing to list, the note closes the box instead.
+  > mat-table:has(+ .player-empty) {
+    border-bottom: 0;
+    border-radius: 0;
   }
 
   > .player-empty {
     border: 1px solid var(--mat-sys-outline-variant);
     border-top: 0;
+    border-radius: 0 0 var(--mat-sys-corner-medium) var(--mat-sys-corner-medium);
     background: var(--mat-sys-surface);
   }
 }

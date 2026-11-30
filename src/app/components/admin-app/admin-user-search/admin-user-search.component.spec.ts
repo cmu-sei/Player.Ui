@@ -65,6 +65,7 @@ const mockUsers: UserDirectoryEntry[] = [
 class RolesPermissionsSelectStubComponent {
   readonly user = input<UserDirectoryEntry>();
   readonly canEdit = input<boolean>();
+  readonly showLabel = input<boolean>();
 }
 
 async function renderAdminUserSearch(

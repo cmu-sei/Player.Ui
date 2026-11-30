@@ -33,6 +33,12 @@ All configurable values (URLs, etc.) should be made to use the **ComnSettingsSer
 
 A file that is missing is skipped.
 
+Settings for the frame around every page:
+
+- **AppTopBarHexColor, AppTopBarHexTextColor:** the top bar's fill and the colour of the text and icons on it, in both light and dark mode. Neither is set by default: without `AppTopBarHexColor` the bar is a plain surface that follows the theme, and only Player's mark carries the brand colour. Set the two together. `AppLightModePrimaryHexColor`, `AppDarkModePrimaryHexColor` and their `...TextColor` keys set the accent of each mode. The colours are used exactly as given: an operator who changes them is responsible for their contrast (WCAG 2.1 AA), and rebranding usually means setting all three pairs.
+- **Apps:** the other apps offered by the app switcher at the start of the top bar, a list of `{ "id", "name", "url" }`. With none to list, the switcher isn't shown. In a production build an app whose `url` is on `localhost` counts as not set, so the defaults in `settings.json` don't appear in a deployment until they are replaced.
+- **DocsUrl:** where the footer's documentation link goes. It defaults to the public Crucible documentation; point it at a local copy on a network without the internet, or set it to `""` to leave the link out.
+
 In a production environment, `settings.env.json` should contain only the settings that need to be changed for that environment; `settings.json` serves as a reference for the default values as well as any unchanged settings. `settings.json` should not be altered in a production environment for any reason.
 
 ## Running unit tests

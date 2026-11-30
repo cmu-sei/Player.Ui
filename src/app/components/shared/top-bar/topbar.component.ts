@@ -46,6 +46,7 @@ import { ClipboardModule } from 'ngx-clipboard';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
 import { AsyncPipe } from '@angular/common';
+import { environment } from '../../../../environments/environment';
 import {
   AppSwitcherComponent,
   SwitcherApp,
@@ -89,6 +90,7 @@ export class TopbarComponent implements OnInit, OnDestroy {
 
   private readonly settings = this.settingsService.settings as {
     AppTopBarText?: string;
+    AppTopBarHexColor?: string;
     Apps?: SwitcherApp[];
   };
 
@@ -99,6 +101,13 @@ export class TopbarComponent implements OnInit, OnDestroy {
    * a list of `{ id, name, url }`. Without it the switcher isn't shown.
    */
   readonly apps: SwitcherApp[] = this.settings.Apps ?? [];
+  /**
+   * Whether the bar is filled with the top-bar colour. Only when `AppTopBarHexColor` is set: without it the bar
+   * is a plain surface and the mark alone carries the brand colour.
+   */
+  readonly filled: boolean = !!this.settings.AppTopBarHexColor;
+  /** In a production build the switcher leaves out localhost URLs: they are defaults nobody replaced. */
+  readonly production: boolean = environment.production;
 
   readonly title = input<string>(undefined);
   @Input() sidenav?;
@@ -153,7 +162,7 @@ export class TopbarComponent implements OnInit, OnDestroy {
 
   /** The avatar's letter. */
   initial(name: string | undefined): string {
-    return name?.trim()[0] ?? '';
+    return name?.trim()[0]?.toUpperCase() ?? '';
   }
 
   setTeamFn(id: string) {

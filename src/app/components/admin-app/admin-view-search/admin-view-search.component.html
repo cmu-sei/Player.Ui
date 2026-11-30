@@ -68,6 +68,12 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
     </span>
   </div>
 
+  <mat-paginator
+    #paginator
+    [pageSize]="defaultPageSize"
+    [pageSizeOptions]="[10, 20, 30]"
+    [showFirstLastButtons]="true"
+  />
   <mat-table #table [dataSource]="viewDataSource" matSort>
     <ng-container matColumnDef="select">
       <mat-header-cell *matHeaderCellDef>
@@ -145,12 +151,6 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
   @if (viewDataSource.filteredData.length === 0) {
     <div class="player-empty">No results found</div>
   }
-  <mat-paginator
-    #paginator
-    [pageSize]="defaultPageSize"
-    [pageSizeOptions]="[10, 20, 30]"
-    [showFirstLastButtons]="true"
-  />
 
   @if (isLoading) {
     <mat-card class="d-flex justify-content-center align-items-center">

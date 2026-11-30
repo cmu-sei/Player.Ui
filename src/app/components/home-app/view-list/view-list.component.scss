@@ -52,6 +52,7 @@ mat-row:hover .title,
   color: var(--mat-sys-primary);
 }
 
+// The paginator sits over the table, in the same box.
 mat-paginator {
-  border-top: 1px solid var(--mat-sys-outline-variant);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
 }

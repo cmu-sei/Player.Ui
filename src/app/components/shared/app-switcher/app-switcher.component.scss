@@ -1,8 +1,6 @@
 // Copyright 2026 Carnegie Mellon University. All Rights Reserved.
 // Released under a MIT (SEI)-style license. See LICENSE.md in the project root for license information.
 
-@use '@angular/material' as mat;
-
 :host {
   display: flex;
   align-items: center;
@@ -11,14 +9,6 @@
 
 :host(:empty) {
   display: none;
-}
-
-.dots {
-  @include mat.icon-button-overrides(
-    (
-      icon-color: var(--player-faint),
-    )
-  );
 }
 
 // The menu's own content: a small muted title over the apps, each with a lettered badge.

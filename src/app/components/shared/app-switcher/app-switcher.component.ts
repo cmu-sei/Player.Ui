@@ -19,6 +19,21 @@ export interface SwitcherApp {
   url?: string | null;
 }
 
+/** Whether a URL points at the machine the browser runs on: localhost, a name under it, or a loopback address. */
+function isLocal(url: string): boolean {
+  try {
+    const host = new URL(url, document.baseURI).hostname;
+    return (
+      host === 'localhost' ||
+      host.endsWith('.localhost') ||
+      host === '[::1]' ||
+      /^127(\.\d{1,3}){3}$/.test(host)
+    );
+  } catch {
+    return false;
+  }
+}
+
 /**
  * A grid button in front of the product's name that opens a menu of the sibling apps. Each opens in a new window.
  * Hidden when there are no others, so an app with nothing configured shows no control.
@@ -68,8 +83,19 @@ export class AppSwitcherComponent {
   /** The menu's title and the button's name, e.g. "Crucible apps". */
   readonly label = input('Apps');
 
+  /**
+   * Treat a localhost URL as not set. For a production build, where such a URL is a default nobody replaced, not
+   * somewhere the person's browser can reach.
+   */
+  readonly ignoreLocal = input(false);
+
   protected readonly others = computed(() =>
-    this.apps().filter((a) => a.id !== this.self() && !!a.url),
+    this.apps().filter(
+      (a) =>
+        a.id !== this.self() &&
+        !!a.url &&
+        !(this.ignoreLocal() && isLocal(a.url)),
+    ),
   );
 
   protected initial(app: SwitcherApp): string {

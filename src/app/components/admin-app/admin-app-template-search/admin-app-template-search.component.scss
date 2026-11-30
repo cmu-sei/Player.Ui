@@ -1,6 +1,8 @@
 // Copyright 2021 Carnegie Mellon University. All Rights Reserved.
 // Released under a MIT (SEI)-style license. See LICENSE.md in the project root for license information.
 
+@use '@angular/material' as mat;
+
 .mat-column-name {
   max-width: 30%;
 }
@@ -17,13 +19,24 @@ mat-cell.mat-column-name {
   align-items: flex-start;
 }
 
-// The closed row is 48px: the panel's 40px header and the 4px above and below it.
+// A row's panel is slim: a 32px header, so the closed row is 40px like any other (the header and the 4px above
+// and below it).
+mat-expansion-panel {
+  @include mat.expansion-overrides(
+    (
+      header-collapsed-state-height: 32px,
+      header-expanded-state-height: 32px,
+    )
+  );
+}
+
+// The checkbox is 24px with its padding and the icon 28px: these put both in the middle of the 40px.
 mat-cell.mat-column-select {
   padding-top: 8px;
 }
 
 mat-cell.mat-column-name {
-  padding-top: 10px;
+  padding-top: 6px;
   // The name sits level with the middle of its 28px icon.
   line-height: 28px;
 }

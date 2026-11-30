@@ -45,6 +45,11 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
   </div>
 
   <div class="player-grid">
+    <mat-paginator
+      [pageSizeOptions]="[10, 25, 50, 100]"
+      showFirstLastButtons
+      aria-label="Select page of views"
+    />
     <mat-table
       #table
       [dataSource]="dataSource"
@@ -101,11 +106,5 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
         <mat-progress-spinner mode="indeterminate" />
       </mat-card>
     }
-
-    <mat-paginator
-      [pageSizeOptions]="[10, 25, 50, 100]"
-      showFirstLastButtons
-      aria-label="Select page of views"
-    />
   </div>
 </div>

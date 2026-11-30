@@ -64,6 +64,11 @@ export class RolesPermissionsSelectComponent implements OnInit {
   readonly user = input<User>(undefined);
   readonly team = input<Team>(undefined);
   readonly canEdit = input(true);
+  /**
+   * Show the Role field's floating label. Off in a table whose column header already says Role: the label
+   * stands above the field's outline and makes it taller than the row.
+   */
+  readonly showLabel = input(true);
   // Other Teams in the View, used to scope this Team's permissions onto them.
   readonly allTeams = input<Team[]>([]);
 

@@ -19,9 +19,15 @@ const caster: SwitcherApp = {
 };
 const unlinked: SwitcherApp = { id: 'alloy', name: 'Alloy' };
 
-async function renderSwitcher(apps: SwitcherApp[]) {
+const remote: SwitcherApp = {
+  id: 'gallery',
+  name: 'Gallery',
+  url: 'https://gallery.example.org',
+};
+
+async function renderSwitcher(apps: SwitcherApp[], ignoreLocal = false) {
   return renderComponent(AppSwitcherComponent, {
-    inputs: { apps, self: 'player', label: 'Apps' },
+    inputs: { apps, self: 'player', label: 'Apps', ignoreLocal },
   });
 }
 
@@ -51,6 +57,38 @@ describe('AppSwitcherComponent', () => {
     const { rerender } = await renderSwitcher([player, unlinked]);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     await rerender({ inputs: { apps: [], self: 'player' } });
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  /**
+   * Verifies: with ignoreLocal, an app on localhost or a loopback address counts as not set, and the others are
+   *   still listed.
+   * Interacts with: the dots button and the menu's items.
+   * Data: Caster on localhost, apps on 127.0.0.1 and [::1], Gallery on a real host.
+   */
+  it('leaves out localhost URLs when ignoreLocal is set', async () => {
+    await renderSwitcher(
+      [
+        player,
+        caster,
+        { id: 'cite', name: 'CITE', url: 'http://127.0.0.1:4720/' },
+        { id: 'alloy', name: 'Alloy', url: 'http://[::1]:4403' },
+        remote,
+      ],
+      true,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Apps' }));
+    const links = await screen.findAllByRole('menuitem');
+    expect(links.map((link) => link.textContent?.trim())).toEqual(['GGallery']);
+  });
+
+  /**
+   * Verifies: with ignoreLocal and only localhost URLs, there is no button at all.
+   * Interacts with: the rendered template.
+   * Data: Player (self) and Caster, both on localhost.
+   */
+  it('is hidden when ignoreLocal leaves nothing to list', async () => {
+    await renderSwitcher([player, caster], true);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 

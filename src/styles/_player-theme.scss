@@ -10,7 +10,7 @@
 // - CrucibleThemeService also writes primary and on-primary inline on <html> and <body> from the app's settings,
 //   so an operator's brand colour keeps working. The other roles come from the generated palette.
 // - A few colours Material has no role for are Player additions (--player-*).
-// - Variants (the app bar's tools, status chips) are classes a template opts into.
+// - Variants (status chips, the template badge) are classes a template opts into.
 // - Where Material has no token at all, the rule is in "Exceptions" at the end, on the hosts Player declares,
 //   never on Material's internal classes.
 
@@ -44,27 +44,17 @@ html {
   );
 
   // Player additions: colours Material has no role for.
-  // Running text, and the faint text of placeholders, separators and the footer, on Material's roles.
-  --player-body: var(--mat-sys-on-surface);
-  --player-faint: var(--mat-sys-outline);
-  // Status colours: Material 3 has no success or warning role.
-  --player-ok: light-dark(#1f8a5b, #3fb950);
+  // The quiet text of separators, timestamps and the footer. It is text, so it needs 4.5:1, which leaves no
+  // room for a tier lighter than Material's secondary text.
+  --player-faint: var(--mat-sys-on-surface-variant);
+  // Status colours: Material 3 has no success or warning role. ok is 4.5:1 on the surface and on its soft fill.
+  --player-ok: light-dark(#197a4f, #3fb950);
   --player-ok-soft: light-dark(#e7f5ee, #10221a);
   --player-ok-line: light-dark(#bfe2cf, #23462c);
   --player-warn-soft: light-dark(#fff3df, #221b0c);
 }
 
 // ---- Variants: classes a template opts into ----
-
-// A tool in the app bar. A toolbar draws its buttons in its own text colour, so this sets that colour for the
-// button: muted, as a Material 3 app bar's trailing icons are.
-.player-toolbar-tool {
-  @include mat.toolbar-overrides(
-    (
-      container-text-color: var(--mat-sys-on-surface-variant),
-    )
-  );
-}
 
 // A small status chip: the colour as text on its soft fill. Offline is muted; add -online for online.
 .player-status-chip {
@@ -93,9 +83,8 @@ html {
   display: inline-block;
   padding: 1px 7px;
   margin-left: 8px;
-  border: 1px solid
-    color-mix(in srgb, var(--mat-sys-primary) 28%, var(--mat-sys-surface));
-  border-radius: 999px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--mat-sys-corner-full);
   background-color: var(--mat-sys-primary-container);
   font-size: var(--mat-sys-label-small-size);
   font-weight: 500;
