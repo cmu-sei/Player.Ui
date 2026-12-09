@@ -25,8 +25,6 @@ import {
 } from '@angular/material/list';
 import {
   ComnSettingsService,
-  Theme,
-  ComnAuthQuery,
 } from '@cmusei/crucible-common';
 import { RouterQuery } from '@datorama/akita-ng-router-store';
 import { combineLatest, Observable, Subject } from 'rxjs';
@@ -73,7 +71,6 @@ export class AdminAppComponent implements OnInit, OnDestroy {
   private settingsService = inject(ComnSettingsService);
   private router = inject(Router);
   private routerQuery = inject(RouterQuery);
-  private authQuery = inject(ComnAuthQuery);
   loggedInUserService = inject(LoggedInUserService);
   permissionsService = inject(UserPermissionsService);
 
@@ -83,7 +80,6 @@ export class AdminAppComponent implements OnInit, OnDestroy {
   public queryParams: any;
   Section = Section;
   unsubscribe$: Subject<null> = new Subject<null>();
-  theme$: Observable<Theme>;
   public title = '';
   public permissions$ = this.permissionsService.permissions$;
 
@@ -138,10 +134,6 @@ export class AdminAppComponent implements OnInit, OnDestroy {
       }
     }),
   );
-
-  constructor() {
-    this.theme$ = this.authQuery.userTheme$;
-  }
 
   /**
    * Initialization
