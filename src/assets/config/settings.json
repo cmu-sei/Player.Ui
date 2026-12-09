@@ -21,8 +21,8 @@
   "AppTopBarText": "Player",
   "Apps": [
     {
-      "id": "scenario-builder",
-      "name": "Scenario Builder",
+      "id": "mission-control",
+      "name": "Mission Control",
       "url": "http://localhost:4310"
     },
     { "id": "grayspace", "name": "GraySpace", "url": "http://localhost:8080/" },
