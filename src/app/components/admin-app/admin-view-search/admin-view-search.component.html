@@ -8,11 +8,16 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
   (editComplete)="onEditComplete($event)"
 />
 
-<div [class.hidden]="showEditScreen" class="view-list-container player-list">
-  <div class="player-head">
-    <h1 class="header-text">Views</h1>
-  </div>
-  <div class="player-tools">
+<div [class.hidden]="showEditScreen" class="view-list-container glaze-grid">
+  <div class="glaze-grid-head">
+    <h1>
+      Views
+      @if (!isLoading) {
+        <span class="glaze-count">{{
+          viewDataSource.filteredData.length
+        }}</span>
+      }
+    </h1>
     <mat-form-field class="search-field" subscriptSizing="dynamic">
       <input
         matInput
@@ -67,13 +72,6 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
       </button>
     </span>
   </div>
-
-  <mat-paginator
-    #paginator
-    [pageSize]="defaultPageSize"
-    [pageSizeOptions]="[10, 20, 30]"
-    [showFirstLastButtons]="true"
-  />
   <mat-table #table [dataSource]="viewDataSource" matSort>
     <ng-container matColumnDef="select">
       <mat-header-cell *matHeaderCellDef>
@@ -148,8 +146,8 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
     <mat-header-row *matHeaderRowDef="displayedColumns; sticky: true" />
     <mat-row *matRowDef="let row; columns: displayedColumns" />
   </mat-table>
-  @if (viewDataSource.filteredData.length === 0) {
-    <div class="player-empty">No results found</div>
+  @if (!isLoading && viewDataSource.filteredData.length === 0) {
+    <div class="glaze-empty">No results found</div>
   }
 
   @if (isLoading) {
@@ -157,6 +155,16 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
       <mat-progress-spinner mode="indeterminate" />
     </mat-card>
   }
+  <!-- Shown once the list is longer than a page of the smallest size. -->
+  <mat-paginator
+    #paginator
+    [style.display]="
+      viewDataSource.filteredData.length > defaultPageSize ? null : 'none'
+    "
+    [pageSize]="defaultPageSize"
+    [pageSizeOptions]="[10, 20, 30]"
+    [showFirstLastButtons]="true"
+  />
 </div>
 
 <ng-template #exportDialog>

@@ -21,6 +21,7 @@ import {
 } from '@angular/material/expansion';
 import { MatDivider } from '@angular/material/list';
 import { MatIcon } from '@angular/material/icon';
+import { AppIconPipe } from '../../../pipes/app-icon.pipe';
 
 export enum ObjectType {
   Unknown,
@@ -33,6 +34,7 @@ export enum ObjectType {
   templateUrl: './team-applications-select.component.html',
   styleUrls: ['./team-applications-select.component.scss'],
   imports: [
+    AppIconPipe,
     MatButton,
     MatMenuTrigger,
     MatMenu,

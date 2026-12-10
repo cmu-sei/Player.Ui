@@ -84,6 +84,8 @@ export class ViewListComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly paginator = viewChild(MatPaginator);
 
   public dataSource = new MatTableDataSource<View>([]);
+  /** The page sizes offered. The paginator shows once the list is longer than the smallest. */
+  readonly pageSizeOptions = [10, 25, 50, 100];
   public displayedColumns: string[] = ['name', 'description', 'dateCreated'];
 
   public filterString: string;

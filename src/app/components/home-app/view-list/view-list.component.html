@@ -4,52 +4,49 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
 -->
 
 <div class="view-list-container">
-  <div class="player-head">
-    <h1 class="views-title">My Views</h1>
-  </div>
-  <div class="player-tools">
-    <mat-form-field class="search-field" subscriptSizing="dynamic">
-      <input
-        matInput
-        aria-label="Search"
-        placeholder="Search"
-        [(ngModel)]="filterString"
-        (keyup)="applyFilter($event.target.value)"
-      />
-      @if (filterString !== '') {
-        <button
-          type="button"
-          matIconButton
-          matSuffix
-          aria-label="Clear Search"
-          title="Clear Search"
-          (click)="clearFilter()"
-        >
-          <mat-icon aria-hidden="true" fontIcon="mdi-close" />
-        </button>
+  <div class="glaze-grid">
+    <div class="glaze-grid-head">
+      <h1>
+        My Views
+        @if (!isLoading) {
+          <span class="glaze-count">{{ dataSource.filteredData.length }}</span>
+        }
+      </h1>
+      <mat-form-field class="search-field" subscriptSizing="dynamic">
+        <input
+          matInput
+          aria-label="Search"
+          placeholder="Search"
+          [(ngModel)]="filterString"
+          (keyup)="applyFilter($event.target.value)"
+        />
+        @if (filterString !== '') {
+          <button
+            type="button"
+            matIconButton
+            matSuffix
+            aria-label="Clear Search"
+            title="Clear Search"
+            (click)="clearFilter()"
+          >
+            <mat-icon aria-hidden="true" fontIcon="mdi-close" />
+          </button>
+        }
+      </mat-form-field>
+      @if (canCreate$ | async) {
+        <span class="end">
+          <button
+            type="button"
+            matButton="filled"
+            aria-label="Add New View"
+            matTooltip="Add New View"
+            (click)="create()"
+          >
+            <mat-icon aria-hidden="true" fontIcon="mdi-plus" />Add New View
+          </button>
+        </span>
       }
-    </mat-form-field>
-    @if (canCreate$ | async) {
-      <span class="end">
-        <button
-          type="button"
-          matButton="filled"
-          aria-label="Add New View"
-          matTooltip="Add New View"
-          (click)="create()"
-        >
-          <mat-icon aria-hidden="true" fontIcon="mdi-plus" />Add New View
-        </button>
-      </span>
-    }
-  </div>
-
-  <div class="player-grid">
-    <mat-paginator
-      [pageSizeOptions]="[10, 25, 50, 100]"
-      showFirstLastButtons
-      aria-label="Select page of views"
-    />
+    </div>
     <mat-table
       #table
       [dataSource]="dataSource"
@@ -97,8 +94,8 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
       <mat-header-row *matHeaderRowDef="displayedColumns; sticky: true" />
       <mat-row *matRowDef="let row; columns: displayedColumns" />
     </mat-table>
-    @if (dataSource.filteredData.length === 0) {
-      <div class="player-empty no-results">No results found</div>
+    @if (!isLoading && dataSource.filteredData.length === 0) {
+      <div class="glaze-empty no-results">No results found</div>
     }
 
     @if (isLoading) {
@@ -106,5 +103,14 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
         <mat-progress-spinner mode="indeterminate" />
       </mat-card>
     }
+    <!-- Shown once the list is longer than the smallest page. -->
+    <mat-paginator
+      [style.display]="
+        dataSource.filteredData.length > pageSizeOptions[0] ? null : 'none'
+      "
+      [pageSizeOptions]="pageSizeOptions"
+      showFirstLastButtons
+      aria-label="Select page of views"
+    />
   </div>
 </div>

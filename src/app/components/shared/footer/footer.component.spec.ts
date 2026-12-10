@@ -23,9 +23,11 @@ describe('FooterComponent', () => {
    */
   it('names the product and links to the public documentation by default', async () => {
     await renderComponent(FooterComponent);
-    expect(screen.getByText('Player.')).toBeInTheDocument();
     expect(
-      screen.getByText(/Part of the Crucible Framework\./),
+      screen.getByText('Player. Part of the Crucible Framework.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/CERT © 2017\. All rights reserved\./),
     ).toBeInTheDocument();
     const link = screen.getByRole('link', { name: 'Crucible documentation' });
     expect(link).toHaveAttribute('href', DEFAULT_DOCS_URL);

@@ -127,7 +127,8 @@ $_text: var(--bar-text);
   flex: 1;
 }
 
-// The person's pill: an initial, their name and a chevron, on a surface of its own so it reads on any bar.
+// The person's pill: an initial, their name and a chevron, in a hairline outline. It has no fill of its own:
+// it sits on the bar, plain or filled. (A surface of its own was a near-black slab on a filled bar in dark.)
 .pill {
   // A toolbar draws its buttons in its own text colour, so the pill's is set through the toolbar's token.
   @include mat.toolbar-overrides(
@@ -144,8 +145,27 @@ $_text: var(--bar-text);
       outlined-label-text-size: var(--mat-sys-body-small-size),
     )
   );
+}
 
-  background-color: var(--mat-sys-surface);
+// On a filled bar the pill is drawn in the bar's text colour, and the avatar is that pair turned round, since
+// the primary may be the bar's own colour.
+.filled .pill {
+  @include mat.toolbar-overrides(
+    (
+      container-text-color: $_text,
+    )
+  );
+  @include mat.button-overrides(
+    (
+      outlined-outline-color: $_text,
+      outlined-state-layer-color: $_text,
+    )
+  );
+
+  .avatar {
+    background: $_text;
+    color: $_fill;
+  }
 }
 
 .avatar {

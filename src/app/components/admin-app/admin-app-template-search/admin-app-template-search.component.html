@@ -3,11 +3,16 @@ Copyright 2021 Carnegie Mellon University. All Rights Reserved.
 Released under a MIT (SEI)-style license. See LICENSE.md in the project root for license information.
 -->
 
-<div class="list-container player-list">
-  <div class="player-head">
-    <h1 class="header-text">Application Templates</h1>
-  </div>
-  <div class="player-tools">
+<div class="list-container glaze-grid">
+  <div class="glaze-grid-head">
+    <h1>
+      Application Templates
+      @if (!isLoading) {
+        <span class="glaze-count">{{
+          appTemplateDataSource.filteredData.length
+        }}</span>
+      }
+    </h1>
     <mat-form-field class="search-field" subscriptSizing="dynamic">
       <input
         matInput
@@ -66,14 +71,6 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
       }
     </span>
   </div>
-
-  <mat-paginator
-    #paginator
-    [pageSize]="defaultPageSize"
-    [pageSizeOptions]="[10, 20, 30]"
-    [showFirstLastButtons]="true"
-    (page)="pageEvent = $event"
-  />
   <mat-table #table [dataSource]="appTemplateDataSource" matSort>
     <ng-container matColumnDef="select">
       <mat-header-cell *matHeaderCellDef>
@@ -98,10 +95,10 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
       </mat-header-cell>
       <mat-cell *matCellDef="let element">
         <img
-          class="app-icon"
-          src="{{ element.icon }}"
+          class="glaze-icon"
+          [src]="element.icon | appIcon"
           alt="{{ element.name }} Icon"
-        />&nbsp;&nbsp;{{ element.name }}
+        />{{ element.name }}
       </mat-cell>
     </ng-container>
 
@@ -135,9 +132,22 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
     <mat-header-row *matHeaderRowDef="appTemplateColumns; sticky: true" />
     <mat-row *matRowDef="let row; columns: appTemplateColumns" />
   </mat-table>
-  @if (appTemplateDataSource.filteredData.length === 0) {
-    <div class="player-empty">No Application Templates found</div>
+  @if (!isLoading && appTemplateDataSource.filteredData.length === 0) {
+    <div class="glaze-empty">No Application Templates found</div>
   }
+  <!-- Shown once the list is longer than a page of the smallest size. -->
+  <mat-paginator
+    #paginator
+    [style.display]="
+      appTemplateDataSource.filteredData.length > defaultPageSize
+        ? null
+        : 'none'
+    "
+    [pageSize]="defaultPageSize"
+    [pageSizeOptions]="[10, 20, 30]"
+    [showFirstLastButtons]="true"
+    (page)="pageEvent = $event"
+  />
 </div>
 
 <ng-template #exportDialog>

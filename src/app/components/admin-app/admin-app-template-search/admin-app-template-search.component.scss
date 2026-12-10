@@ -30,19 +30,15 @@ mat-expansion-panel {
   );
 }
 
-// The checkbox is 24px with its padding and the icon 28px: these put both in the middle of the 40px.
+// The checkbox is 24px with its padding and so is the icon: 8px over each puts both in the middle of the 40px.
 mat-cell.mat-column-select {
   padding-top: 8px;
 }
 
 mat-cell.mat-column-name {
-  padding-top: 6px;
-  // The name sits level with the middle of its 28px icon.
-  line-height: 28px;
-}
-
-.app-icon {
-  height: 28px;
+  padding-top: 8px;
+  // The name sits level with the middle of its 24px icon.
+  line-height: 24px;
 }
 
 // A row holds a form when it is open, so it doesn't light up under the pointer.

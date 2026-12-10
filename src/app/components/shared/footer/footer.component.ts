@@ -8,17 +8,19 @@ import { ComnSettingsService } from '@cmusei/crucible-common';
 export const DEFAULT_DOCS_URL = 'https://cmu-sei.github.io/crucible/';
 
 /**
- * The footer under every page, made small: the product at the left, a link to
- * the documentation and the framework it belongs to at the right. The link is
- * the `DocsUrl` setting, so an install without the internet can point it at
- * its own copy; an empty `DocsUrl` leaves the link out.
+ * The footer under every page, made small: the product and the framework it
+ * belongs to at the left, a link to the documentation and the copyright notice
+ * at the right. The link is the `DocsUrl` setting, so an install without the
+ * internet can point it at its own copy; an empty `DocsUrl` leaves the link out.
  */
 @Component({
   selector: 'app-footer',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <footer class="footer">
-      <span class="notice">{{ productName }}.</span>
+      <span class="notice"
+        >{{ productName }}. Part of the Crucible Framework.</span
+      >
       <span class="notice">
         @if (docsUrl) {
           <a
@@ -30,7 +32,7 @@ export const DEFAULT_DOCS_URL = 'https://cmu-sei.github.io/crucible/';
             title="Crucible documentation"
           ></a>
         }
-        Part of the Crucible Framework.
+        CERT © 2017. All rights reserved.
       </span>
     </footer>
   `,

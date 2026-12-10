@@ -3,106 +3,114 @@ Copyright 2021 Carnegie Mellon University. All Rights Reserved.
 Released under a MIT (SEI)-style license. See LICENSE.md in the project root for license information.
 -->
 
-<div class="player-head">
-  <h1 class="header-text">Users</h1>
-</div>
-<div class="player-tools">
-  <mat-form-field class="search-field" subscriptSizing="dynamic">
-    <input
-      matInput
-      aria-label="Search"
-      placeholder="Search"
-      [(ngModel)]="filterString"
-      (keyup)="applyFilter($event.target.value)"
-    />
-    @if (filterString) {
-      <button
-        type="button"
-        matIconButton
-        matSuffix
-        aria-label="Clear Search"
-        title="Clear Search"
-        (click)="applyFilter('')"
-      >
-        <mat-icon aria-hidden="true" fontIcon="mdi-close" />
-      </button>
-    }
-  </mat-form-field>
-  <div class="end">
-    <mat-paginator
-      #paginator
-      [pageIndex]="0"
-      [pageSize]="20"
-      [pageSizeOptions]="[5, 10, 15, 20, 25, 50, 100, 200]"
-    />
-  </div>
-</div>
-
-<div class="table-container">
-  <table mat-table [dataSource]="userDataSource" matSort>
-    <ng-container matColumnDef="id">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
-      <td mat-cell *matCellDef="let element">
+<div class="glaze-grid">
+  <div class="glaze-grid-head">
+    <h1>
+      Users
+      @if (!isLoading) {
+        <span class="glaze-count">{{
+          userDataSource.filteredData.length
+        }}</span>
+      }
+    </h1>
+    <mat-form-field class="search-field" subscriptSizing="dynamic">
+      <input
+        matInput
+        aria-label="Search"
+        placeholder="Search"
+        [(ngModel)]="filterString"
+        (keyup)="applyFilter($event.target.value)"
+      />
+      @if (filterString) {
         <button
-          mat-icon-button
-          [attr.aria-label]="'Copy ID of ' + element.name"
-          ngxClipboard
-          [cbContent]="element.id"
-          (click)="$event.stopPropagation()"
-          title="Copy:  {{ element.id }}"
+          type="button"
+          matIconButton
+          matSuffix
+          aria-label="Clear Search"
+          title="Clear Search"
+          (click)="applyFilter('')"
         >
-          <mat-icon fontIcon="mdi-content-copy" />
+          <mat-icon aria-hidden="true" fontIcon="mdi-close" />
         </button>
-        {{ element.id }}
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="name">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
-      <td mat-cell *matCellDef="let element">{{ element.name }}</td>
-    </ng-container>
-
-    @for (column of attributeColumns; track column.columnId) {
-      <ng-container [matColumnDef]="column.columnId">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>
-          {{ column.name }}
-        </th>
+      }
+    </mat-form-field>
+  </div>
+  <div class="table-container">
+    <table mat-table [dataSource]="userDataSource" matSort>
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
         <td mat-cell *matCellDef="let element">
-          {{ getAttributeValue(element, column.key) }}
-        </td>
-      </ng-container>
-    }
-
-    <ng-container matColumnDef="role">
-      <th mat-header-cell *matHeaderCellDef>Role</th>
-      <td mat-cell *matCellDef="let element">
-        <app-roles-permissions-select
-          [user]="element"
-          [canEdit]="canEdit$ | async"
-          [showLabel]="false"
-        />
-        @if (canEdit$ | async) {
           <button
             mat-icon-button
-            [attr.aria-label]="'Delete user ' + element.name"
-            (click)="deleteUser(element); $event.stopPropagation()"
-            title="Delete User"
+            [attr.aria-label]="'Copy ID of ' + element.name"
+            ngxClipboard
+            [cbContent]="element.id"
+            (click)="$event.stopPropagation()"
+            title="Copy:  {{ element.id }}"
           >
-            <mat-icon fontIcon="mdi-trash-can-outline" />
+            <mat-icon fontIcon="mdi-content-copy" />
           </button>
-        }
-      </td>
-    </ng-container>
+          {{ element.id }}
+        </td>
+      </ng-container>
 
-    <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-  </table>
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+        <td mat-cell *matCellDef="let element">{{ element.name }}</td>
+      </ng-container>
 
-  @if (isLoading) {
-    <mat-card
-      style="display: flex; justify-content: center; align-items: center"
-    >
-      <mat-progress-spinner mode="indeterminate" />
-    </mat-card>
-  }
+      @for (column of attributeColumns; track column.columnId) {
+        <ng-container [matColumnDef]="column.columnId">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ column.name }}
+          </th>
+          <td mat-cell *matCellDef="let element">
+            {{ getAttributeValue(element, column.key) }}
+          </td>
+        </ng-container>
+      }
+
+      <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef>Role</th>
+        <td mat-cell *matCellDef="let element">
+          <app-roles-permissions-select
+            [user]="element"
+            [canEdit]="canEdit$ | async"
+            [showLabel]="false"
+          />
+          @if (canEdit$ | async) {
+            <button
+              mat-icon-button
+              [attr.aria-label]="'Delete user ' + element.name"
+              (click)="deleteUser(element); $event.stopPropagation()"
+              title="Delete User"
+            >
+              <mat-icon fontIcon="mdi-trash-can-outline" />
+            </button>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+
+    @if (isLoading) {
+      <mat-card
+        style="display: flex; justify-content: center; align-items: center"
+      >
+        <mat-progress-spinner mode="indeterminate" />
+      </mat-card>
+    }
+  </div>
+  <!-- Shown once the list is longer than the smallest page. -->
+  <mat-paginator
+    #paginator
+    [style.display]="
+      userDataSource.filteredData.length > pageSizeOptions[0] ? null : 'none'
+    "
+    [pageIndex]="0"
+    [pageSize]="20"
+    [pageSizeOptions]="pageSizeOptions"
+  />
 </div>

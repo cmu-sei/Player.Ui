@@ -29,12 +29,14 @@ import { MatOption } from '@angular/material/autocomplete';
 import { MatButton } from '@angular/material/button';
 import { MatCard } from '@angular/material/card';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { AppIconPipe } from '../../../pipes/app-icon.pipe';
 
 @Component({
   selector: 'app-view-applications-select',
   templateUrl: './view-applications-select.component.html',
   styleUrls: ['./view-applications-select.component.scss'],
   imports: [
+    AppIconPipe,
     MatAccordion,
     MatExpansionPanel,
     MatExpansionPanelHeader,

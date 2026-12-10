@@ -40,6 +40,8 @@
   padding: 0.5em;
   height: 24px;
   width: 24px;
+  // The icon whole in its square, whatever its own shape.
+  object-fit: contain;
   text-align: center;
 }
 
@@ -71,6 +73,7 @@
   .app-icon {
     width: 24px;
     height: 24px;
+    object-fit: contain;
   }
 }
 

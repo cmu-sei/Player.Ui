@@ -2,11 +2,12 @@
 Copyright 2021 Carnegie Mellon University. All Rights Reserved.
 Released under a MIT (SEI)-style license. See LICENSE.md in the project root for license information.
 -->
-<div class="subscriptions-container player-list">
-  <div class="player-head">
-    <h1 class="header-text">Subscriptions</h1>
-  </div>
-  <div class="player-tools">
+<div class="subscriptions-container glaze-grid">
+  <div class="glaze-grid-head">
+    <h1>
+      Subscriptions
+      <span class="glaze-count">{{ dataSource.filteredData.length }}</span>
+    </h1>
     <mat-form-field class="search-field" subscriptSizing="dynamic">
       <input
         matInput
@@ -40,7 +41,6 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
       </button>
     </span>
   </div>
-
   <mat-table #table [dataSource]="dataSource" matSort>
     <!-- Actions column -->
     <ng-container matColumnDef="actions">

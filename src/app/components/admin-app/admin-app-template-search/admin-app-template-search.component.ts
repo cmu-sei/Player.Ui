@@ -48,6 +48,7 @@ import {
 import { AdminTemplateDetailsComponent } from './admin-template-details/admin-template-details.component';
 import { AdminAppTemplateExportComponent } from '../admin-app-template-export/admin-app-template-export.component';
 import { AdminAppTemplateImportComponent } from '../admin-app-template-import/admin-app-template-import.component';
+import { AppIconPipe } from '../../../pipes/app-icon.pipe';
 
 export interface Action {
   Value: string;
@@ -59,6 +60,7 @@ export interface Action {
   templateUrl: './admin-app-template-search.component.html',
   styleUrls: ['./admin-app-template-search.component.scss'],
   imports: [
+    AppIconPipe,
     MatIconButton,
     MatFormField,
     MatInput,
@@ -108,6 +110,8 @@ export class AdminAppTemplateSearchComponent implements OnInit, AfterViewInit {
   // MatPaginator Output
   public defaultPageSize = 10;
   public pageEvent: PageEvent;
+  /** True until the first list of templates arrives, so the empty message waits for it. */
+  public isLoading = true;
   public uploading = false;
   public uploadProgress = 0;
 
@@ -147,14 +151,16 @@ export class AdminAppTemplateSearchComponent implements OnInit, AfterViewInit {
    * Updates the current list of application templates
    */
   refresh(wasDeleted: boolean) {
-    this.applicationService
-      .getApplicationTemplates()
-      .subscribe((appTemplates) => {
+    this.applicationService.getApplicationTemplates().subscribe({
+      next: (appTemplates) => {
         if (wasDeleted) {
           this.currentAppTemplate = undefined;
         }
         this.appTemplateDataSource.data = appTemplates;
-      });
+        this.isLoading = false;
+      },
+      error: () => (this.isLoading = false),
+    });
   }
 
   /**

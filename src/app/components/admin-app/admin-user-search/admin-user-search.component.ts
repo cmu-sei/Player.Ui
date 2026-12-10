@@ -103,6 +103,8 @@ export class AdminUserSearchComponent implements OnInit, AfterViewInit {
   );
 
   readonly paginator = viewChild(MatPaginator);
+  /** The page sizes offered. The paginator shows once the list is longer than the smallest. */
+  readonly pageSizeOptions = [5, 10, 15, 20, 25, 50, 100, 200];
   readonly sort = viewChild(MatSort);
 
   /**

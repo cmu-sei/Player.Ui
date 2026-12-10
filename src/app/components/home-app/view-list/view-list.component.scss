@@ -39,20 +39,3 @@
   vertical-align: middle;
   border-color: var(--mat-sys-outline-variant);
 }
-
-// A view's name is what you open: ink, turning the accent with its row.
-.title {
-  font-weight: 500;
-  color: var(--mat-sys-on-surface);
-  text-decoration: none;
-}
-
-mat-row:hover .title,
-.title:hover {
-  color: var(--mat-sys-primary);
-}
-
-// The paginator sits over the table, in the same box.
-mat-paginator {
-  border-bottom: 1px solid var(--mat-sys-outline-variant);
-}

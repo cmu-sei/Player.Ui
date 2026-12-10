@@ -21,7 +21,11 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
           (click)="openApplication(app, $event)"
           class="app-link-mini"
         >
-          <img class="app-icon" src="{{ app.icon }}" alt="{{ app.name }}" />
+          <img
+            class="app-icon"
+            [src]="app.icon | appIcon"
+            alt="{{ app.name }}"
+          />
         </a>
       </mat-list-item>
     } @else {
@@ -35,7 +39,11 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
             (click)="openApplication(app, $event)"
           >
             <div class="d-flex align-items-center">
-              <img class="lefticon" src="{{ app.icon }}" alt="{{ app.name }}" />
+              <img
+                class="lefticon"
+                [src]="app.icon | appIcon"
+                alt="{{ app.name }}"
+              />
               <div class="app-name px-2">
                 {{ app.name }}
               </div>

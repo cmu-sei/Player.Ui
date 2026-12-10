@@ -33,13 +33,14 @@ import { XApiService } from '../../../services/xapi/xapi.service';
 import { MatList, MatListItem } from '@angular/material/list';
 import { MatButton } from '@angular/material/button';
 import { AsyncPipe } from '@angular/common';
+import { AppIconPipe } from '../../../pipes/app-icon.pipe';
 
 @Component({
   selector: 'app-application-list',
   templateUrl: './application-list.component.html',
   styleUrls: ['./application-list.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatList, MatListItem, MatButton, AsyncPipe],
+  imports: [AppIconPipe, MatList, MatListItem, MatButton, AsyncPipe],
 })
 export class ApplicationListComponent implements OnInit, OnChanges, OnDestroy {
   static readonly refreshDebounceMs = 250;

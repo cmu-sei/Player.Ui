@@ -27,8 +27,8 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
         <mat-panel-title>
           <div class="d-flex align-items-center">
             <img
-              class="app-icon"
-              src="{{ app.icon }}"
+              class="glaze-icon"
+              [src]="app.icon | appIcon"
               alt="{{ getAppName(app) }} Icon"
             />
             {{ getAppName(app) }}

@@ -199,14 +199,14 @@ describe('ViewApplicationsSelectComponent', () => {
       'Application',
     ]);
     expect(
-      Array.from(container.querySelectorAll('img.app-icon')).map((img) =>
+      Array.from(container.querySelectorAll('img.glaze-icon')).map((img) =>
         img.getAttribute('src'),
       ),
     ).toEqual([
       'icon-a.png',
       'chat.png',
-      'assets/img/SP_Icon_Dashboard.png',
-      'assets/img/SP_Icon_Dashboard.png',
+      'assets/img/SP_Icon_Dashboard.svg',
+      'assets/img/SP_Icon_Dashboard.svg',
     ]);
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });

@@ -14,11 +14,13 @@
 @use './glazed-sprinkles' as crucible;
 /* END IMPORTS */
 
-// The Glaze look, over player-theme's mat.theme. Drop these three includes for stock Material 3.
+// The Glaze look, over player-theme's mat.theme. Drop these includes for stock Material 3.
 html {
   @include crucible.glaze();
 }
 @include crucible.glaze-row-hover();
+@include crucible.glaze-table-head();
+@include crucible.glaze-grid();
 @include crucible.glaze-small-icons();
 
 /* VENDER INCLUDES */

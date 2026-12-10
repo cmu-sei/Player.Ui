@@ -44,13 +44,6 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
         </mat-toolbar-row>
       </mat-toolbar>
 
-      <mat-paginator
-        #paginator
-        [pageSize]="defaultPageSize"
-        [hidePageSize]="true"
-        [showFirstLastButtons]="true"
-        (page)="pageEvent = $event"
-      />
       <mat-table
         class="all-users-table"
         #table
@@ -116,9 +109,16 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
         </mat-card>
       }
 
-      @if (userDataSource.filteredData.length === 0) {
+      @if (!isLoading && userDataSource.filteredData.length === 0) {
         <div>No results found</div>
       }
+      <mat-paginator
+        #paginator
+        [pageSize]="defaultPageSize"
+        [hidePageSize]="true"
+        [showFirstLastButtons]="true"
+        (page)="pageEvent = $event"
+      />
     </div>
 
     <div class="team-list-wrapper">
@@ -181,12 +181,6 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
           </mat-toolbar-row>
         </mat-toolbar>
 
-        <mat-paginator
-          #teamPaginator
-          [pageSize]="defaultPageSize"
-          [hidePageSize]="true"
-          [showFirstLastButtons]="true"
-        />
         <mat-table
           class="team-users-table"
           #table
@@ -280,9 +274,15 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
           </mat-card>
         }
 
-        @if (teamUserDataSource.filteredData.length === 0) {
+        @if (!isLoading && teamUserDataSource.filteredData.length === 0) {
           <div>No results found</div>
         }
+        <mat-paginator
+          #teamPaginator
+          [pageSize]="defaultPageSize"
+          [hidePageSize]="true"
+          [showFirstLastButtons]="true"
+        />
       </div>
     </div>
   </div>

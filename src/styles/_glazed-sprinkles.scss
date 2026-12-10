@@ -10,12 +10,19 @@
 //     @include crucible.glaze(); // after mat.theme, so it wins
 //   }
 //   @include crucible.glaze-row-hover(); // opt-in
+//   @include crucible.glaze-table-head(); // opt-in
+//   @include crucible.glaze-grid(); // opt-in: the classes a list page uses
 //   @include crucible.glaze-small-icons(); // opt-in
 //
 // glaze() goes through Material's own override mixins only: mat.theme-overrides for the system variables
 // (colour, shape, type) and mat.<component>-overrides for the few sizes the system variables can't say. The
 // component mixins fail the build on an unknown key. It needs nothing from a template: drop the include and the
-// app is stock Material 3 again. The two opt-in mixins are the only CSS, where Material has no token.
+// app is stock Material 3 again. The opt-in mixins are the only CSS, where Material has no token.
+//
+// Dark mode: glaze() works whichever way the app goes dark. Its colours are light-dark() pairs, so they follow
+// color-scheme where the app sets it on the root (:root:has(body.darkMode)). An app that has a second mat.theme
+// under .darkMode instead declares Material's roles again on <body>, over anything set on <html>, so glaze()
+// also declares itself under .darkMode, where it wins by being more specific.
 //
 // Colours are fixed values that meet WCAG 2.1 AA in light and dark (design-specs/angular/colors.md): text 4.5:1
 // and control borders 3:1 against the canvas, the surface and the raised surface. Nothing is derived from the
@@ -51,8 +58,21 @@ $_field-height: 32px;
 $_field-padding: 6px;
 $_row-height: 40px;
 
-// The Glaze look. Include it on the selector that carries mat.theme, after it.
+// The Glaze look. Include it on the selector that carries mat.theme (html), after it.
 @mixin glaze() {
+  @include _look();
+
+  // Dark by class. The app's own dark mat.theme, if it has one, sits on .darkMode alone, so this selector
+  // outranks it wherever it comes in the stylesheet. The whole look is declared again, not only the colours:
+  // a token that reads a role through var() is worked out on the element that declares it, so one declared on
+  // <html> would keep its light value under a dark <body>.
+  .darkMode {
+    color-scheme: dark;
+    @include _look();
+  }
+}
+
+@mixin _look() {
   @include mat.theme-overrides(
     (
       // ---- Colour ----
@@ -103,10 +123,13 @@ $_row-height: 40px;
     )
   );
 
-  // A square drawer, flat against the bar.
+  // A square drawer, flat against the bar. It sits on the canvas, not on a white surface, with a hairline
+  // between it and the page.
   @include mat.sidenav-overrides(
     (
       container-shape: 0,
+      container-background-color: var(--mat-sys-background),
+      container-divider-color: var(--mat-sys-outline-variant),
     )
   );
 
@@ -115,9 +138,17 @@ $_row-height: 40px;
     (
       header-headline-size: var(--mat-sys-body-small-size),
       header-headline-color: var(--mat-sys-on-surface-variant),
+      header-headline-weight: 500,
       header-container-height: 36px,
       row-item-container-height: $_row-height,
       row-item-outline-color: var(--mat-sys-outline-variant),
+    )
+  );
+
+  // A sort arrow is as quiet as the header it sits in, not a block of ink.
+  @include mat.sort-overrides(
+    (
+      arrow-color: var(--mat-sys-on-surface-variant),
     )
   );
 
@@ -140,11 +171,12 @@ $_row-height: 40px;
     )
   );
 
-  // Icons in an icon button: small and muted.
+  // Icons in an icon button: small, and in the accent, which marks what you can act on. Muted grey read as
+  // disabled.
   @include mat.icon-button-overrides(
     (
       icon-size: $_icon-size,
-      icon-color: var(--mat-sys-on-surface-variant),
+      icon-color: var(--mat-sys-primary),
     )
   );
 
@@ -234,12 +266,168 @@ $_row-height: 40px;
   }
 }
 
-// FRAGILE: no Material token (angular/components#21170). Icons are small wherever Material doesn't size them
-// itself. Under html, so Material's own icon sizes in buttons, lists and menus still win.
+// FRAGILE: no Material token (a table has one background for its header and its rows). The header row sits on
+// the canvas, a shade off the rows, in both kinds of table. Its cells take the row's background. Under :root,
+// to outrank the rule that has a header row inherit the table's.
+@mixin glaze-table-head() {
+  :root mat-header-row,
+  :root tr[mat-header-row] {
+    background: var(--mat-sys-background);
+  }
+
+  // FRAGILE: no Material token (the sort arrow has a colour token and no size). The arrow is drawn 24px beside
+  // a 12px label; this brings it down to the label's size. scale, not width, so it stays centred where
+  // Material puts it and its turn on re-sort is untouched.
+  :root [mat-sort-header] svg {
+    scale: 0.6;
+  }
+}
+
+// FRAGILE: no Material token (angular/components#21170). Icons are small wherever neither Material nor the
+// template sizes them. Under html, so Material's own icon sizes in buttons, lists and menus still win.
+// - mat-icon sets a box but no line height, so a font icon took the surrounding text's and was cut off by its
+//   own box. Every icon gets a line height of 1.
+// - An icon with one of MDI's size classes (mdi-24px and the rest) keeps that size, in a box to match, and an
+//   icon button that holds one is told its size so the icon stays centred.
+$_mdi-sizes: (18px, 24px, 36px, 48px);
+
 @mixin glaze-small-icons() {
   html .mat-icon {
+    line-height: 1;
+  }
+
+  // :where() keeps this as weak as before, so Material's sizes still win.
+  html .mat-icon:where(:not(.mdi-18px, .mdi-24px, .mdi-36px, .mdi-48px)) {
     width: $_icon-size;
     height: $_icon-size;
     font-size: $_icon-size;
+  }
+
+  @each $size in $_mdi-sizes {
+    html .mat-icon.mdi-#{$size} {
+      width: $size;
+      height: $size;
+      font-size: $size;
+    }
+
+    @if $size != $_icon-size {
+      [mat-icon-button]:has(> .mdi-#{$size}),
+      [matIconButton]:has(> .mdi-#{$size}) {
+        @include mat.icon-button-overrides(
+          (
+            icon-size: $size,
+          )
+        );
+      }
+    }
+  }
+}
+
+// ---- Opt-in: the pieces a list page is built from. Include at the root of the stylesheet. ----
+//
+// These are classes a template uses, since Material has no component for a box of rows or its head. They are
+// here, not in an app or a component, so a list looks the same in every app. Everything inside them is a
+// Material component: the table, the paginator, the search field, the buttons.
+//
+//   <div class="glaze-grid">
+//     <div class="glaze-grid-head">
+//       <h1>Views <span class="glaze-count">4</span></h1>
+//       <mat-form-field class="search-field">…</mat-form-field>
+//       <span class="end"><button matButton="filled">New View</button></span>
+//     </div>
+//     <mat-table>…</mat-table>
+//     <div class="glaze-empty">No results found</div>   (once loading has finished)
+//     <mat-paginator />                                  (under the table)
+//   </div>
+@mixin glaze-grid() {
+  // A bordered box of rows.
+  .glaze-grid {
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: var(--mat-sys-corner-medium);
+    background: var(--mat-sys-surface);
+    overflow: hidden;
+
+    // FRAGILE: no Material token (the row outline is one token for every row). The box's own edge, or the
+    // paginator's, closes the last row.
+    mat-row:last-of-type,
+    tr[mat-row]:last-of-type > td {
+      border-bottom-width: 0;
+    }
+
+    mat-paginator {
+      border-top: 1px solid var(--mat-sys-outline-variant);
+    }
+
+    // What a row opens: ink, turning the accent with its row.
+    .title {
+      font-weight: 500;
+      color: var(--mat-sys-on-surface);
+      text-decoration: none;
+    }
+
+    mat-row:hover .title,
+    tr[mat-row]:hover .title,
+    .title:hover {
+      color: var(--mat-sys-primary);
+    }
+  }
+
+  // The head of the box: what it lists and how many, then its search and its actions at the end.
+  .glaze-grid-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+    h1,
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--mat-sys-on-surface);
+    }
+
+    .search-field {
+      flex: 0 1 280px;
+      margin-left: auto;
+    }
+
+    .end {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  }
+
+  // How many rows match, beside the title.
+  .glaze-count {
+    padding: 1px 8px;
+    border-radius: var(--mat-sys-corner-full);
+    background: var(--mat-sys-secondary-container);
+    font-size: var(--mat-sys-label-small-size);
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  // The one sentence shown when there is nothing to list.
+  .glaze-empty {
+    padding: 20px 16px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  // An image used as an icon before a name: always the same square, whatever its own shape, so names line up.
+  .glaze-icon {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin-right: 10px;
+    object-fit: contain;
+    vertical-align: middle;
   }
 }

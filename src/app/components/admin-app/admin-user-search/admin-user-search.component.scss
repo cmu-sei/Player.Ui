@@ -10,12 +10,17 @@
   min-height: 0;
 }
 
+// The box is as tall as its rows, up to the page; past that the rows scroll inside it, under the head.
+.glaze-grid {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .table-container {
   flex: 1;
+  min-height: 0;
   overflow: auto;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: var(--mat-sys-corner-medium);
-  background: var(--mat-sys-surface);
 }
 
 table {
@@ -40,13 +45,4 @@ table {
   button[mat-icon-button] {
     vertical-align: middle;
   }
-}
-
-// The paginator sits in the tools row, on the page, not in a box of its own.
-mat-paginator {
-  @include mat.paginator-overrides(
-    (
-      container-background-color: transparent,
-    )
-  );
 }
