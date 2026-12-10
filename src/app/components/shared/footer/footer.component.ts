@@ -19,7 +19,7 @@ export const DEFAULT_DOCS_URL = 'https://cmu-sei.github.io/crucible/';
   template: `
     <footer class="footer">
       <span class="notice"
-        >{{ productName }}. Part of the Crucible Framework.</span
+        >{{ productName }} is part of the Crucible Framework.</span
       >
       <span class="notice">
         @if (docsUrl) {

@@ -24,7 +24,7 @@ describe('FooterComponent', () => {
   it('names the product and links to the public documentation by default', async () => {
     await renderComponent(FooterComponent);
     expect(
-      screen.getByText('Player. Part of the Crucible Framework.'),
+      screen.getByText('Player is part of the Crucible Framework.'),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/CERT © 2017\. All rights reserved\./),
@@ -62,7 +62,7 @@ describe('FooterComponent', () => {
     });
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(
-      screen.getByText(/Part of the Crucible Framework\./),
+      screen.getByText(/is part of the Crucible Framework\./),
     ).toBeInTheDocument();
   });
 });
