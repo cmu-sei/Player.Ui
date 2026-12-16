@@ -3,7 +3,9 @@ name: Build and Publish Image
 on:
   pull_request:
   push:
-    branches: [main]
+    # main publishes cmusei/player-ui:main. pre-release publishes
+    # cmusei/player-ui:pre-release, a moving tag for testing ahead of a release.
+    branches: [main, pre-release]
   release:
     types: [published]
 
