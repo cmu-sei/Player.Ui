@@ -166,8 +166,9 @@ export class TopbarComponent implements OnInit, OnDestroy {
   }
 
   openUserPresence(): void {
+    // No fixed height: the dialog fits its content, and mat-dialog-content
+    // caps itself and scrolls when there are many teams.
     this.dialog.open(this.userPresenceDialog(), {
-      height: '75%',
       width: 'auto',
       maxWidth: '100vw',
     });

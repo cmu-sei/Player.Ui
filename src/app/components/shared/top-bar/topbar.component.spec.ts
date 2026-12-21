@@ -618,7 +618,7 @@ describe('TopbarComponent', () => {
     });
 
     /**
-     * Verifies: the Users button opens the presence dialog.
+     * Verifies: the Users button opens the presence dialog without a fixed height.
      * Interacts with: the rendered Users button; MatDialog.open (dialogOpen spy).
      * Data: teams Team 1 and Team 9.
      */
@@ -626,10 +626,11 @@ describe('TopbarComponent', () => {
       const user = userEvent.setup();
       const { dialogOpen } = await renderTopbar({ teams, team: TEAM_1 });
       await user.click(screen.getByLabelText('Users'));
-      expect(dialogOpen).toHaveBeenCalledExactlyOnceWith(
-        expect.anything(),
-        expect.objectContaining({ height: '75%' }),
-      );
+      // Exact config, so reintroducing a fixed height fails the test.
+      expect(dialogOpen).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
+        width: 'auto',
+        maxWidth: '100vw',
+      });
     });
   });
 
