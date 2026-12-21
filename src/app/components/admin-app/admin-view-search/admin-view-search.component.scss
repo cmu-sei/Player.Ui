@@ -3,8 +3,7 @@
 
 .view-list-container {
   max-height: 800px;
-  min-width: 1200px;
-  margin-top: 40px;
+  margin: 40px auto 0;
   width: 90%;
   max-width: 1600px;
   align-content: center;
@@ -25,7 +24,7 @@
 }
 
 .mat-column-select {
-  flex: 1 1 10%;
+  flex: 0 0 56px;
 }
 
 .mat-column-status {
@@ -38,6 +37,21 @@
 
 .mat-column-description {
   flex: 1 1 40%;
+}
+
+// Material gives text buttons a fixed height, so a long name that wraps would
+// spill out of the row and be clipped; let the button grow with its text.
+.view-name-button {
+  height: auto;
+  min-height: 40px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  text-align: left;
+}
+
+.mat-column-dateCreated {
+  flex: 0 0 150px;
+  white-space: nowrap;
 }
 
 app-admin-app-view-export {

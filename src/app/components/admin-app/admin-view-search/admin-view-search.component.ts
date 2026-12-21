@@ -8,6 +8,7 @@ import {
   inject,
   viewChild,
 } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortable, MatSortHeader } from '@angular/material/sort';
 import {
@@ -83,6 +84,7 @@ export interface Action {
     MatProgressSpinner,
     AdminAppViewExportComponent,
     AdminAppViewImportComponent,
+    DatePipe,
   ],
 })
 export class AdminViewSearchComponent implements OnInit {
@@ -110,6 +112,7 @@ export class AdminViewSearchComponent implements OnInit {
     'name',
     'description',
     'status',
+    'dateCreated',
   ];
   public filterString: string;
   public showEditScreen: boolean;

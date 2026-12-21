@@ -202,7 +202,7 @@
       "count": 5
     },
     "@typescript-eslint/no-unsafe-assignment": {
-      "count": 12
+      "count": 13
     },
     "@typescript-eslint/no-unsafe-call": {
       "count": 8

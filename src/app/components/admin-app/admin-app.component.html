@@ -5,71 +5,152 @@ Released under a MIT (SEI)-style license. See LICENSE.md in the project root for
 <!-- SIDEBAR -->
 <mat-sidenav-container class="appcontent-container background" autosize>
   <mat-sidenav
-    class="appbarmenu-container"
+    [class]="mini() ? 'appbarmenu-container-mini' : 'appbarmenu-container'"
     #sidenav
     mode="side"
     [opened]="true"
   >
-    <mat-toolbar class="sidenav-header">
-      <a class="nolink" [routerLink]="['/']" title="Exit Administration">
-        <div class="cssLayoutRowStartCenter">
-          <mat-icon
-            class="icon-35px player-icon-header"
-            svgIcon="ic_crucible_player"
-          />
-          <h2 class="icon-text">Administration</h2>
-        </div>
-      </a>
-    </mat-toolbar>
-    <mat-list class="appitems-container">
-      @for (sectionItem of sectionItems; track sectionItem) {
-        @if (permissions$ | async; as permissions) {
-          @if (permissions.includes(sectionItem.permission)) {
-            <mat-list-item>
-              <ng-container>
-                <button
-                  mat-button
-                  (click)="sectionChangedFn(sectionItem.section)"
-                  class="px-0 w-100 justify-content-start normal-text"
-                >
-                  <div class="d-flex align-items-center">
-                    @if (sectionItem.svgIcon) {
-                      <mat-icon
-                        class="player-icon-small"
-                        svgIcon="{{ sectionItem.icon }}"
-                      />
-                    }
-                    @if (!sectionItem.svgIcon) {
-                      <img
-                        class="lefticon"
-                        src="{{ sectionItem.icon }}"
-                        alt="{{ sectionItem.name }}"
-                      />
-                    }
-                    <div>{{ sectionItem.name }}</div>
+    <div class="sidebar-content">
+      @if (!mini()) {
+        <mat-toolbar class="sidenav-header">
+          <a class="nolink" [routerLink]="['/']" title="Exit Administration">
+            <div class="cssLayoutRowStartCenter">
+              <mat-icon
+                class="icon-35px player-icon-header"
+                svgIcon="ic_crucible_player"
+              />
+              <h2 class="icon-text">Administration</h2>
+            </div>
+          </a>
+        </mat-toolbar>
+      } @else {
+        <mat-list class="mini-list mini-header">
+          <mat-list-item class="mini-item">
+            <a
+              class="nolink mini-cell"
+              [routerLink]="['/']"
+              title="Exit Administration"
+              aria-label="Exit Administration"
+            >
+              <mat-icon
+                class="mini-icon player-icon-header"
+                svgIcon="ic_crucible_player"
+              />
+            </a>
+          </mat-list-item>
+        </mat-list>
+      }
+      <mat-list class="appitems-container" [class.mini-list]="mini()">
+        @for (sectionItem of sectionItems; track sectionItem) {
+          @if (permissions$ | async; as permissions) {
+            @if (permissions.includes(sectionItem.permission)) {
+              @if (mini()) {
+                <mat-list-item class="mini-item">
+                  <div class="mini-cell">
+                    <button
+                      mat-icon-button
+                      [title]="sectionItem.name"
+                      [attr.aria-label]="sectionItem.name"
+                      (click)="sectionChangedFn(sectionItem.section)"
+                    >
+                      @if (sectionItem.svgIcon) {
+                        <mat-icon
+                          class="mini-icon player-icon-header"
+                          [svgIcon]="sectionItem.icon"
+                        />
+                      } @else {
+                        <img
+                          class="mini-icon"
+                          [src]="sectionItem.icon"
+                          alt=""
+                        />
+                      }
+                    </button>
                   </div>
-                </button>
-              </ng-container>
-            </mat-list-item>
+                </mat-list-item>
+              } @else {
+                <mat-list-item>
+                  <ng-container>
+                    <button
+                      mat-button
+                      (click)="sectionChangedFn(sectionItem.section)"
+                      class="px-0 w-100 justify-content-start normal-text"
+                    >
+                      <div class="d-flex align-items-center">
+                        @if (sectionItem.svgIcon) {
+                          <mat-icon
+                            class="player-icon-small"
+                            svgIcon="{{ sectionItem.icon }}"
+                          />
+                        }
+                        @if (!sectionItem.svgIcon) {
+                          <img
+                            class="lefticon"
+                            src="{{ sectionItem.icon }}"
+                            alt="{{ sectionItem.name }}"
+                          />
+                        }
+                        <div>{{ sectionItem.name }}</div>
+                      </div>
+                    </button>
+                  </ng-container>
+                </mat-list-item>
+              }
+            }
           }
         }
+      </mat-list>
+      @if (!mini()) {
+        <div class="bottom-div">
+          <div class="collapse-row">
+            <button
+              mat-icon-button
+              aria-label="Collapse to Icons Only"
+              title="Collapse to Icons Only"
+              (click)="toggleMini()"
+            >
+              <mat-icon class="mdi-24px" fontIcon="mdi-chevron-double-left" />
+            </button>
+          </div>
+          <img
+            class="crucible-logo"
+            alt="Crucible Logo"
+            [src]="
+              (theme$ | async) === 'light-theme'
+                ? 'assets/img/crucible-logo-light.png'
+                : 'assets/img/crucible-logo-dark.png'
+            "
+          />
+        </div>
+      } @else {
+        <div class="bottom-div">
+          <button
+            class="expand-button"
+            mat-icon-button
+            aria-label="Expand Navigation Panel"
+            title="Expand Navigation Panel"
+            (click)="toggleMini()"
+          >
+            <mat-icon class="mdi-24px" fontIcon="mdi-chevron-double-right" />
+          </button>
+          <img
+            class="crucible-logo-mini"
+            alt="Crucible Logo"
+            [src]="
+              (theme$ | async) === 'light-theme'
+                ? 'assets/img/crucible-app-color-white.png'
+                : 'assets/img/crucible-app-color.png'
+            "
+          />
+        </div>
       }
-    </mat-list>
-    <img
-      class="crucible-logo"
-      alt="Crucible Logo"
-      [src]="
-        (theme$ | async) === 'light-theme'
-          ? 'assets/img/crucible-logo-light.png'
-          : 'assets/img/crucible-logo-dark.png'
-      "
-    />
+    </div>
   </mat-sidenav>
   <!-- MAIN CONTENT -->
   <mat-sidenav-content>
     <app-topbar [topbarView]="TopbarView.PLAYER_ADMIN" [title]="title" />
 
-    <div class="d-flex justify-content-center">
+    <div class="section-content">
       @switch (section$ | async) {
         @case (Section.ADMIN_VIEWS) {
           <app-admin-view-search />

@@ -1,7 +1,7 @@
 // Copyright 2024 Carnegie Mellon University. All Rights Reserved.
 // Released under a MIT (SEI)-style license. See LICENSE.md in the project root for license information.
 
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { Component, input, Type } from '@angular/core';
 import { ComponentFixture } from '@angular/core/testing';
 import { screen } from '@testing-library/angular';
@@ -9,7 +9,11 @@ import { BehaviorSubject, of } from 'rxjs';
 import userEvent from '@testing-library/user-event';
 import { Router } from '@angular/router';
 import { By } from '@angular/platform-browser';
-import { AdminAppComponent, Section } from './admin-app.component';
+import {
+  AdminAppComponent,
+  MINI_STORAGE_KEY,
+  Section,
+} from './admin-app.component';
 import { TopbarView } from '../shared/top-bar/topbar.models';
 import { renderComponent } from 'src/app/test-utils/render-component';
 import { permissionDataProviders } from 'src/app/test-utils/mock-permission-data.service';
@@ -102,6 +106,10 @@ function topbar(fixture: ComponentFixture<AdminAppComponent>) {
 }
 
 describe('AdminAppComponent', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
   /**
    * Verifies: the static "Administration" heading is rendered in the template.
    * Interacts with: rendered DOM via Testing Library screen query.
@@ -270,6 +278,63 @@ describe('AdminAppComponent', () => {
       ),
     });
     expect(renderedSections(fixture)).toEqual([]);
+  });
+
+  /**
+   * Verifies: Collapse to Icons Only narrows the panel to icon buttons named for their sections (still gated by
+   *   permission), with an Exit Administration link, saves the choice, and an icon still opens its section.
+   * Interacts with: the rendered collapse button and section icon buttons; localStorage; Router.navigate (spied).
+   * Data: ViewViews and ViewUsers granted; nothing saved.
+   */
+  it('collapses the panel to section icons and saves the choice', async () => {
+    const user = userEvent.setup();
+    const { navigate } = await renderAdmin({
+      permissions: [SystemPermission.ViewViews, SystemPermission.ViewUsers],
+    });
+    await user.click(
+      screen.getByRole('button', { name: 'Collapse to Icons Only' }),
+    );
+    expect(document.querySelector('mat-sidenav')).toHaveClass(
+      'appbarmenu-container-mini',
+    );
+    expect(screen.queryByText('Administration')).not.toBeInTheDocument();
+    expect(screen.queryByText('Views')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Exit Administration' }),
+    ).toHaveAttribute('href', '/');
+    expect(screen.getByRole('button', { name: 'Users' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Roles' }),
+    ).not.toBeInTheDocument();
+    expect(localStorage.getItem(MINI_STORAGE_KEY)).toBe('true');
+
+    await user.click(screen.getByRole('button', { name: 'Views' }));
+    expect(navigate).toHaveBeenCalledExactlyOnceWith([], {
+      queryParams: { section: Section.ADMIN_VIEWS },
+      queryParamsHandling: 'merge',
+    });
+  });
+
+  /**
+   * Verifies: a saved collapsed panel opens collapsed, and Expand Navigation Panel restores the full panel and saves
+   *   that.
+   * Interacts with: localStorage; the rendered expand button.
+   * Data: MINI_STORAGE_KEY saved as 'true'; ViewViews granted.
+   */
+  it('opens collapsed when saved so and expands again', async () => {
+    localStorage.setItem(MINI_STORAGE_KEY, 'true');
+    const user = userEvent.setup();
+    await renderAdmin({ permissions: [SystemPermission.ViewViews] });
+    expect(screen.queryByText('Administration')).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: 'Expand Navigation Panel' }),
+    );
+    expect(document.querySelector('mat-sidenav')).toHaveClass(
+      'appbarmenu-container',
+    );
+    expect(screen.getByText('Administration')).toBeInTheDocument();
+    expect(screen.getByText('Views')).toBeInTheDocument();
+    expect(localStorage.getItem(MINI_STORAGE_KEY)).toBe('false');
   });
 
   /**
