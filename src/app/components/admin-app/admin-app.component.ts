@@ -9,6 +9,7 @@ import {
   AfterViewInit,
   Renderer2,
   inject,
+  signal,
   viewChild,
 } from '@angular/core';
 import {
@@ -32,7 +33,7 @@ import { SystemPermission } from '../../generated/player-api';
 import { MatToolbar } from '@angular/material/toolbar';
 import { MatIcon } from '@angular/material/icon';
 import { MatList, MatListItem } from '@angular/material/list';
-import { MatButton } from '@angular/material/button';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import { TopbarComponent } from '../shared/top-bar/topbar.component';
 import { AdminViewSearchComponent } from './admin-view-search/admin-view-search.component';
 import { AdminUserSearchComponent } from './admin-user-search/admin-user-search.component';
@@ -40,6 +41,9 @@ import { AdminAppTemplateSearchComponent } from './admin-app-template-search/adm
 import { AdminRolesComponent } from './admin-roles/admin-roles.component';
 import { AppAdminSubscriptionSearchComponent } from './app-admin-subscription-search/app-admin-subscription-search.component';
 import { AsyncPipe } from '@angular/common';
+
+/** localStorage key for the collapsed state of the Administration left panel. */
+export const MINI_STORAGE_KEY = 'player-admin-sidenav-mini';
 
 @Component({
   selector: 'app-admin-app',
@@ -54,6 +58,7 @@ import { AsyncPipe } from '@angular/common';
     MatList,
     MatListItem,
     MatButton,
+    MatIconButton,
     MatSidenavContent,
     TopbarComponent,
     AdminViewSearchComponent,
@@ -81,6 +86,9 @@ export class AdminAppComponent implements OnInit, OnDestroy {
   theme$: Observable<Theme>;
   public title = '';
   public permissions$ = this.permissionsService.permissions$;
+
+  /** Whether the left panel is collapsed to icons only; kept across visits. */
+  readonly mini = signal(localStorage.getItem(MINI_STORAGE_KEY) === 'true');
 
   public sectionItems: Array<SectionItem> = [
     {
@@ -188,6 +196,11 @@ export class AdminAppComponent implements OnInit, OnDestroy {
         this.title = 'Subscriptions';
         break;
     }
+  }
+
+  toggleMini() {
+    this.mini.update((mini) => !mini);
+    localStorage.setItem(MINI_STORAGE_KEY, String(this.mini()));
   }
 
   ngOnDestroy() {

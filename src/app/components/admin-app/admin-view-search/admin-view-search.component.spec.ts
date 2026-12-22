@@ -52,17 +52,30 @@ import {
 import { AdminAppViewExportComponent } from '../admin-app-view-export/admin-app-view-export.component';
 import { AdminAppViewImportComponent } from '../admin-app-view-import/admin-app-view-import.component';
 
+/**
+ * A creation time as the API sends it: an ISO string, though the generated
+ * model types it as a Date. Built from local-time parts so the date pipe's
+ * output does not depend on the test machine's time zone.
+ */
+function apiDate(...parts: [number, number, number, number, number]): Date {
+  return new Date(...parts).toISOString() as unknown as Date;
+}
+
+// Created in the opposite order to their names, so sorting by Created and by
+// Name give different orders.
 const training: View = {
   id: 'view-1',
   name: 'Training View',
   description: 'A training exercise',
   status: ViewStatus.Active,
+  dateCreated: apiDate(2026, 2, 4, 9, 30),
 };
 const test: View = {
   id: 'view-2',
   name: 'Test View',
   description: 'A test exercise',
   status: ViewStatus.Inactive,
+  dateCreated: apiDate(2026, 4, 12, 16, 5),
 };
 const mockViews = [training, test];
 
@@ -259,22 +272,46 @@ describe('AdminViewSearchComponent', () => {
   });
 
   /**
-   * Verifies: the loaded views are listed by name, sorted, with their description and status, and no spinner.
+   * Verifies: the loaded views are listed by name, sorted, with their description, status and creation time, and
+   *   no spinner.
    * Interacts with: ViewService.getViews; the rendered table.
-   * Data: Training View (Active) and Test View (Inactive).
+   * Data: Training View (Active, created 2026-03-04 09:30 local) and Test View (Inactive).
    */
-  it('lists the views sorted by name with description and status', async () => {
+  it('lists the views sorted by name with description, status and creation time', async () => {
     const { container } = await renderAdminViewSearch();
     expect(listedViews(container)).toEqual(['Test View', 'Training View']);
     expect(
       Array.from(container.querySelectorAll('mat-header-cell')).map((cell) =>
         cell.textContent?.trim(),
       ),
-    ).toEqual(['', 'Name', 'Description', 'Status']);
+    ).toEqual(['', 'Name', 'Description', 'Status', 'Created']);
     expect(screen.getByPlaceholderText('Search')).toBeInTheDocument();
     expect(screen.getByText('A training exercise')).toBeInTheDocument();
     expect(screen.getByText(ViewStatus.Inactive)).toBeInTheDocument();
+    expect(
+      Array.from(
+        screen
+          .getByRole('table')
+          .querySelectorAll('mat-cell.mat-column-dateCreated'),
+      ).map((cell) => cell.textContent?.trim()),
+    ).toEqual(['2026-05-12 16:05', '2026-03-04 09:30']);
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+
+  /**
+   * Verifies: clicking the Created header sorts the views oldest first, and clicking again newest first.
+   * Interacts with: the rendered Created sort header; the table.
+   * Data: Training View created before Test View, the reverse of their name order.
+   */
+  it('sorts by creation time from the Created header', async () => {
+    const user = userEvent.setup();
+    await renderAdminViewSearch();
+    const table = screen.getByRole('table');
+    const created = screen.getByRole('columnheader', { name: 'Created' });
+    await user.click(created);
+    expect(listedViews(table)).toEqual(['Training View', 'Test View']);
+    await user.click(created);
+    expect(listedViews(table)).toEqual(['Test View', 'Training View']);
   });
 
   /**
